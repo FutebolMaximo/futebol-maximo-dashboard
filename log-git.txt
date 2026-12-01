@@ -164,3 +164,7 @@ To https://github.com/FutebolMaximo/futebol-maximo-dashboard
  2 files changed, 7406 insertions(+), 7402 deletions(-)
 To https://github.com/FutebolMaximo/futebol-maximo-dashboard
    09ce1ae..97a835f  main -> main
+[main 97ee2fc] Atualizacao automatica das bases pelo KNIME - Tue 12/01/2026  5:45:53.58
+ 2 files changed, 7683 insertions(+), 7635 deletions(-)
+To https://github.com/FutebolMaximo/futebol-maximo-dashboard
+   39d18dc..97ee2fc  main -> main
