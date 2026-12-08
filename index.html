@@ -4863,7 +4863,18 @@ async function loadData() {
     filteredData = [...allData];
     if (!allData.length) throw new Error('O arquivo dados.csv está vazio ou mal formatado.');
     assignFixedOutliers(allData);
-    init();
+    try {
+      init();
+    } catch (initErr) {
+      console.error('init() falhou:', initErr);
+      const panelVelho = document.getElementById('panelVelho');
+      if (panelVelho) panelVelho.style.display = '';
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#fef2f2;border-bottom:3px solid #dc2626;padding:14px 20px;font:14px sans-serif;color:#991b1b;';
+      banner.textContent = 'Erro ao inicializar o dashboard: ' + (initErr && initErr.message ? initErr.message : String(initErr));
+      document.body.prepend(banner);
+      throw initErr;
+    }
   } catch(err) {
 
     // Show visible error banner
@@ -5450,14 +5461,17 @@ function init() {
   updateDateSummaryUI();
   syncChromeHeightVar();
   setFiltersSidebarOpen(false);
-  applyFilters();
   syncFormatControlsVisibility();
   syncDashboardFormatUI();
   syncBaseVelhoTipoUI();
   syncFantasyFormatFilterUI();
   syncDashboardPanels();
   syncTempModeButtons();
-  // Default tab = VELHO
+  // Mostrar VELHO imediatamente (evita tela preta enquanto applyFilters renderiza gráficos)
+  const panelVelho = document.getElementById('panelVelho');
+  if (panelVelho) panelVelho.style.display = '';
+  activeTab = 'velho';
+  applyFilters();
   switchTab('velho');
   // Start with all sections expanded (default)
   setTimeout(() => { expandAllSections(); syncChromeHeightVar(); }, 50);
@@ -6240,17 +6254,23 @@ function applyFilters() {
     return baseFilter(r);
   });
 
-  try { updateKPIs(); } catch(e) { console.error('updateKPIs error:', e.message); }
-  try { renderCharts(); } catch(e) { console.error('renderCharts error:', e.message); }
-  try { renderTemporal(); } catch(e) { console.error('renderTemporal error:', e.message); }
-  try { renderTable(); } catch(e) { console.error('renderTable error:', e.message); }
-  try { renderAdvanced(); } catch(e) { console.error('renderAdvanced error:', e.message); }
-  try { renderShortsAll(); } catch(e) { console.error('renderShorts error:', e.message); }
-  try { renderFeedbacksTab(); } catch(e) { console.error('renderFeedbacks error:', e.message); }
+  // Só renderiza a aba ativa — evita travar a UI redesenhando Chart.js de abas ocultas
   velhoVisibleCount = 30;
-  try { renderVelho(); } catch(e) { console.error('renderVelho error:', e.message); }
+  try {
+    if (activeTab === 'velho') {
+      renderVelho();
+    } else if (activeTab === 'dashboard') {
+      renderVisibleDashboardPipeline();
+    } else if (activeTab === 'basedados') {
+      renderTable();
+    } else if (activeTab === 'feedbacks') {
+      renderFeedbacksTab();
+    }
+  } catch (e) {
+    console.error('applyFilters render error:', e.message, e.stack);
+  }
 
-  // Fantasy shares date/semana/categoria/creator/tipo/título — never numeric ranges
+  // Fantasy shares date/categoria/creator/tipo/título — never numeric ranges
   try {
     applyFantasyFilters();
     if (activeTab === 'fantasy') renderFantasyDashboard();
