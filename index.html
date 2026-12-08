@@ -400,10 +400,19 @@
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: unset;
     justify-content: flex-start;
+    align-items: flex-start;
+    line-height: 1.25;
+  }
+  .filters-popover .fp-chip-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .fp-chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--surface-border)); }
   .fp-chip.selected {
@@ -461,9 +470,25 @@
   }
   .fp-date-summary-text {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .fp-date-summary-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray-900);
+    line-height: 1.2;
+  }
+  .fp-date-summary-range {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--gray-500);
+    line-height: 1.25;
   }
   .fp-date-summary-meta {
     display: block;
@@ -514,27 +539,11 @@
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     color: var(--accent);
   }
-  .fp-date-opt-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 2px 4px 6px;
-  }
-  .fp-date-opt-chip {
-    border: 1px solid var(--surface-border);
-    background: var(--input-bg);
-    color: var(--gray-700);
-    border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .fp-date-opt-chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--surface-border)); color: var(--accent); }
-  .fp-date-opt-chip.active {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: var(--accent);
+  .fp-date-sep {
+    height: 1px;
+    margin: 4px 2px;
+    background: var(--surface-border);
+    border: 0;
   }
   .fp-date-row {
     display: flex;
@@ -555,7 +564,7 @@
     height: 30px;
     font-size: 11px;
   }
-  .fp-date-custom { display: none; padding: 2px 4px 4px; }
+  .fp-date-custom { display: none; padding: 6px 2px 2px; }
   .fp-date-custom.open { display: block; }
   .fp-week-group { display: none !important; }
   #weekDropdown {
@@ -1864,22 +1873,25 @@
     <div class="fp-section" id="fpDateSection">
       <h4 class="fp-section-title">Data</h4>
       <button type="button" class="fp-date-summary" id="btnDateSummary" onclick="toggleDatePresetPanel(event)" aria-haspopup="listbox" aria-expanded="false">
-        <span class="fp-date-summary-text" id="dateSummaryText">Todo o período</span>
+        <span class="fp-date-summary-text" id="dateSummaryText">
+          <span class="fp-date-summary-label">Todo o período</span>
+          <span class="fp-date-summary-range">—</span>
+        </span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="fp-date-panel" id="datePresetPanel" role="listbox" aria-label="Presets de data">
         <div class="fp-date-panel-title">Data</div>
         <div id="datePresetList"></div>
-        <div class="fp-date-custom" id="fpDateCustom">
-          <div class="fp-date-row">
-            <div class="filter-group">
-              <label id="filterDateStartLabel">Início</label>
-              <input type="date" id="filterDateStart">
-            </div>
-            <div class="filter-group">
-              <label id="filterDateEndLabel">Fim</label>
-              <input type="date" id="filterDateEnd">
-            </div>
+      </div>
+      <div class="fp-date-custom" id="fpDateCustom">
+        <div class="fp-date-row">
+          <div class="filter-group">
+            <label id="filterDateStartLabel">Início</label>
+            <input type="date" id="filterDateStart">
+          </div>
+          <div class="filter-group">
+            <label id="filterDateEndLabel">Fim</label>
+            <input type="date" id="filterDateEnd">
           </div>
         </div>
       </div>
@@ -3364,18 +3376,18 @@ function getRecentMonthPresets() {
     const start = `${y}-${String(m).padStart(2, '0')}-01`;
     const endDate = new Date(y, m, 0);
     const end = `${y}-${String(m).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
-    const label = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    out.push({ key: `month:${y}-${String(m).padStart(2, '0')}`, label: label.charAt(0).toUpperCase() + label.slice(1), start, end });
+    const label = d.toLocaleDateString('pt-BR', { month: 'long' }).toLowerCase();
+    out.push({ key: `month:${y}-${String(m).padStart(2, '0')}`, label, start, end });
   }
   return out;
 }
 
 function datePresetLabel(key) {
   if (!key) return 'Personalizado';
-  if (key === 'last7') return 'Últimos 7 dias';
-  if (key === 'last28') return 'Últimos 28 dias';
-  if (key === 'last90') return 'Últimos 90 dias';
-  if (key === 'last365') return 'Últimos 365 dias';
+  if (key === 'last7') return '7 Dias';
+  if (key === 'last28') return '28 Dias';
+  if (key === 'last90') return '90 Dias';
+  if (key === 'last365') return '365 Dias';
   if (key === 'all') return 'Todo o período';
   if (key === 'custom') return 'Personalizado';
   if (key.startsWith('year:')) return key.slice(5);
@@ -3421,7 +3433,10 @@ function updateDateSummaryUI() {
   const preset = activeDatePreset || 'custom';
   const label = datePresetLabel(preset);
   const rangeTxt = (ds || de) ? `${formatIsoBR(ds)} – ${formatIsoBR(de)}` : 'Sem intervalo';
-  el.innerHTML = `${rangeTxt}<span class="fp-date-summary-meta">${label}</span>`;
+  // Linha 1: nome do preset em negrito; linha 2: intervalo de datas
+  el.innerHTML = `<span class="fp-date-summary-label">${label}</span><span class="fp-date-summary-range">${rangeTxt}</span>`;
+  const custom = document.getElementById('fpDateCustom');
+  if (custom) custom.classList.toggle('open', preset === 'custom');
 }
 
 function closeDatePresetPanel() {
@@ -3451,25 +3466,18 @@ function renderDatePresetPanel() {
   const opt = (key, label) =>
     `<button type="button" class="fp-date-opt${active === key ? ' active' : ''}" onclick="applyDatePreset('${key}')">${label}</button>`;
   let html = '';
-  html += opt('last7', 'Últimos 7 dias');
-  html += opt('last28', 'Últimos 28 dias');
-  html += opt('last90', 'Últimos 90 dias');
-  html += opt('last365', 'Últimos 365 dias');
+  html += opt('last7', '7 Dias');
+  html += opt('last28', '28 Dias');
+  html += opt('last90', '90 Dias');
+  html += opt('last365', '365 Dias');
   html += opt('all', 'Todo o período');
-  if (years.length) {
-    html += `<div class="fp-date-opt-group">${years.map(y =>
-      `<button type="button" class="fp-date-opt-chip${active === ('year:' + y) ? ' active' : ''}" onclick="applyDatePreset('year:${y}')">${y}</button>`
-    ).join('')}</div>`;
-  }
-  if (months.length) {
-    html += `<div class="fp-date-opt-group">${months.map(m =>
-      `<button type="button" class="fp-date-opt-chip${active === m.key ? ' active' : ''}" onclick="applyDatePreset('${m.key}')">${m.label}</button>`
-    ).join('')}</div>`;
-  }
+  html += '<div class="fp-date-sep" role="separator"></div>';
+  years.forEach(y => { html += opt('year:' + y, String(y)); });
+  html += '<div class="fp-date-sep" role="separator"></div>';
+  months.forEach(m => { html += opt(m.key, m.label); });
+  html += '<div class="fp-date-sep" role="separator"></div>';
   html += opt('custom', 'Personalizado');
   list.innerHTML = html;
-  const custom = document.getElementById('fpDateCustom');
-  if (custom) custom.classList.toggle('open', active === 'custom');
 }
 
 function applyDatePreset(key) {
@@ -3477,10 +3485,10 @@ function applyDatePreset(key) {
   const custom = document.getElementById('fpDateCustom');
   if (key === 'custom') {
     if (custom) custom.classList.add('open');
-    renderDatePresetPanel();
     updateDateSummaryUI();
     syncTemporalFromUI();
     scheduleApplyFilters();
+    closeDatePresetPanel(); // opções somem; calendários ficam visíveis abaixo do summary
     return;
   }
   if (custom) custom.classList.remove('open');
@@ -3488,8 +3496,8 @@ function applyDatePreset(key) {
   setDateInputs(range.start, range.end);
   syncTemporalFromUI();
   updateDateSummaryUI();
-  renderDatePresetPanel();
   scheduleApplyFilters();
+  closeDatePresetPanel(); // após escolher, dropdown fecha — reabre pelo summary
 }
 
 function onCustomDateInputChange() {
@@ -3498,7 +3506,6 @@ function onCustomDateInputChange() {
   if (custom) custom.classList.add('open');
   syncTemporalFromUI();
   updateDateSummaryUI();
-  renderDatePresetPanel();
   scheduleApplyFilters();
 }
 
@@ -5145,8 +5152,37 @@ function getFilterSourceRows() {
   return (isFantasyTabEnabled() && activeTab === 'fantasy') ? allFantasyData : allData;
 }
 
+/** Categorias removidas do filtro (não aparecem como opção de chip). */
+const FILTER_EXCLUDED_CATEGORIES = new Set([
+  'ME MOSTRA ESSE GOL',
+  'QUIZZ DE FUTEBOL',
+  'SEGUNDO OS NUMEROS',
+  'SEGUNDO OS NÚMEROS',
+  'REACT',
+  'COSTURA',
+]);
+
+function normalizeCategoryKey(cat) {
+  return String(cat || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toUpperCase();
+}
+
+function isFilterExcludedCategory(cat) {
+  const raw = String(cat || '').trim();
+  if (FILTER_EXCLUDED_CATEGORIES.has(raw)) return true;
+  const norm = normalizeCategoryKey(raw);
+  for (const ex of FILTER_EXCLUDED_CATEGORIES) {
+    if (normalizeCategoryKey(ex) === norm) return true;
+  }
+  return false;
+}
+
 function getSourceCategories() {
   return [...new Set(getFilterSourceRows().map(r => r.categoria || '(Sem categoria)'))]
+    .filter(c => !isFilterExcludedCategory(c))
     .sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
 }
 
@@ -5384,14 +5420,22 @@ function renderCategoryChips() {
   if (!wrap) return;
   const cats = getSourceCategories();
   const available = new Set(cats);
+  // Remove do estado seleções de categorias descontinuadas no filtro
+  if (!catAllSelected) {
+    [...selectedCats].forEach(c => {
+      if (isFilterExcludedCategory(c)) selectedCats.delete(c);
+    });
+    if (selectedCats.size === 0) catAllSelected = true;
+  }
   const ghosts = catAllSelected ? [] : [...selectedCats].filter(c => !available.has(c));
   const ordered = [...new Set([...ghosts, ...cats])]
+    .filter(c => !isFilterExcludedCategory(c))
     .sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
   const esc = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
   let html = `<button type="button" class="fp-chip${catAllSelected ? ' selected' : ''}" onclick="toggleAllCats()">
-    <span class="fp-chip-check">${checkSvg}</span>Todas
+    <span class="fp-chip-check">${checkSvg}</span><span class="fp-chip-label">Todas</span>
   </button>`;
 
   ordered.forEach(c => {
@@ -5400,7 +5444,7 @@ function renderCategoryChips() {
     const color = (CAT_COLORS && CAT_COLORS[c]) || '#64748b';
     const dis = isGhost && !selected ? ' disabled' : '';
     html += `<button type="button" class="fp-chip${selected ? ' selected' : ''}${dis}" ${isGhost && !selected ? 'disabled' : ''} onclick="toggleCatChip('${esc(c)}')" title="${isGhost ? c + ' (indisponível)' : c}">
-      <span class="fp-chip-dot" style="background:${color};"></span>${c}
+      <span class="fp-chip-dot" style="background:${color};"></span><span class="fp-chip-label">${c}</span>
     </button>`;
   });
   wrap.innerHTML = html;
@@ -6569,17 +6613,17 @@ const NAMED_CAT_COLORS = {
   'SELEÇÃO BRASILEIRA':     '#EAB308',
   'CORTE':                  '#EAB308',
   'COMO SER JOGADOR':       '#F97316',
-  'TÁTICAS DE FUTEBOL':     '#10B981',
-  'TATICAS DE FUTEBOL':     '#10B981',
+  'TÁTICAS DE FUTEBOL':     '#22C55E',
+  'TATICAS DE FUTEBOL':     '#22C55E',
   'FUTEBOL INVISÍVEL':      '#8B5CF6',
   'FUTEBOL INVISIVEL':      '#8B5CF6',
   'TREINADOR DE FUTEBOL':   '#EF4444',
-  'JOGOS HISTÓRICOS':       '#B45309',
-  'JOGOS HISTORICOS':       '#B45309',
+  'JOGOS HISTÓRICOS':       '#BE123C',
+  'JOGOS HISTORICOS':       '#BE123C',
   'FUTEBOL NO MUNDO':       '#0EA5E9',
   'EXPLICANDO':             '#2563EB',
-  'COMO JOGA':              '#EC4899',
-  'UNIVERSO':               '#14B8A6',
+  'COMO JOGA':              '#10B981',
+  'UNIVERSO':               '#EC4899',
   'Todas':                  '#38BDF8',
   '(Sem categoria)':        '#94A3B8',
 };
