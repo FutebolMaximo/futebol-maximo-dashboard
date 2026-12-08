@@ -249,26 +249,35 @@
   }
   .filter-anchor { position: relative; }
   .filter-btns { display: inline-flex; align-items: center; gap: 8px; }
+  :root { --filters-sidebar-w: 300px; }
+  /* Sidebar irmã do chrome (não filha): evita containing-block do backdrop-filter */
   .filters-popover {
-    display: none;
+    display: flex;
     position: fixed;
     top: var(--chrome-h, 72px);
     left: 0;
     bottom: 0;
-    width: min(300px, calc(100vw - 16px));
-    max-height: none;
+    width: var(--filters-sidebar-w);
+    max-width: min(var(--filters-sidebar-w), 92vw);
     overflow: hidden;
     background: var(--surface-card);
-    border: 1px solid var(--surface-border);
-    border-left: none;
-    border-radius: 0 14px 14px 0;
-    box-shadow: 8px 0 28px rgba(0,0,0,.18);
+    border-right: 1px solid var(--surface-border);
+    border-radius: 0;
+    box-shadow: none;
     padding: 8px 10px 10px;
-    z-index: 210;
+    z-index: 180;
     flex-direction: column;
+    transform: translateX(-105%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .22s ease, visibility .22s;
   }
   .filters-popover .title-dropdown { z-index: 320; }
-  .filters-popover.open { display: flex; }
+  .filters-popover.open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
   .filters-popover-head {
     display: flex;
     align-items: center;
@@ -624,13 +633,25 @@
       justify-items: stretch;
     }
     .chrome-center, .chrome-right, .brand { justify-content: flex-start; }
-    .filters-popover {
-      width: min(300px, calc(100vw - 12px));
-    }
+    :root { --filters-sidebar-w: min(280px, 85vw); }
   }
 
   /* MAIN */
-  .main { max-width: 1600px; margin: 0 auto; padding: 24px 24px 48px; box-sizing: border-box; width: 100%; }
+  .main {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+    box-sizing: border-box;
+    width: 100%;
+    transition: margin-left .22s ease, max-width .22s ease;
+  }
+  /* Empurra análises para a direita quando a sidebar abre (estilo YouTube Studio) */
+  body.filters-sidebar-open .main {
+    margin-left: var(--filters-sidebar-w);
+    margin-right: 0;
+    max-width: none;
+    width: auto;
+  }
 
   /* FILTERS */
   .filters-card {
@@ -1820,177 +1841,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.1-3.4L23 10M1 14l5.4 4.4A9 9 0 0 0 20.5 15"/></svg>
         </button>
       </div>
-      <div class="filters-popover" id="filtersPopover" role="dialog" aria-label="Filtros">
-        <div class="filters-popover-head">
-          <h3>Filtros</h3>
-          <button type="button" class="filters-popover-close" onclick="closeFiltersPopover()" title="Fechar" aria-label="Fechar">
-            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <div class="filters-card" id="filtersSticky">
-          <select id="filterCreator" hidden aria-hidden="true"><option value="">Todos</option></select>
-
-          <div class="fp-section" id="fpDateSection">
-            <h4 class="fp-section-title">Data</h4>
-            <button type="button" class="fp-date-summary" id="btnDateSummary" onclick="toggleDatePresetPanel(event)" aria-haspopup="listbox" aria-expanded="false">
-              <span class="fp-date-summary-text" id="dateSummaryText">Todo o período</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="fp-date-panel" id="datePresetPanel" role="listbox" aria-label="Presets de data">
-              <div class="fp-date-panel-title">Data</div>
-              <div id="datePresetList"></div>
-              <div class="fp-date-custom" id="fpDateCustom">
-                <div class="fp-date-row">
-                  <div class="filter-group">
-                    <label id="filterDateStartLabel">Início</label>
-                    <input type="date" id="filterDateStart">
-                  </div>
-                  <div class="filter-group">
-                    <label id="filterDateEndLabel">Fim</label>
-                    <input type="date" id="filterDateEnd">
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="filter-group fp-week-group" hidden aria-hidden="true">
-              <label id="filterWeekLabel">Semana</label>
-              <div class="title-search-wrap" id="weekWrap">
-                <input type="text" id="filterWeekInput" placeholder="Todas as Semanas" readonly>
-                <div class="title-dropdown" id="weekDropdown"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="fp-section">
-            <h4 class="fp-section-title">Criadores</h4>
-            <div class="fp-toggle" id="creatorToggle" role="group" aria-label="Criadores"></div>
-          </div>
-
-          <div class="fp-section" id="dashboardTipoGroup">
-            <h4 class="fp-section-title">Tipo</h4>
-            <div class="fp-toggle" id="dashFormatSeg" role="group" aria-label="Tipo do Dashboard">
-              <button type="button" class="fp-toggle-btn active" id="btnDashFormatLF" onclick="setDashboardFormat('longform')">Long Form</button>
-              <button type="button" class="fp-toggle-btn" id="btnDashFormatShorts" onclick="setDashboardFormat('shorts')">Shorts</button>
-            </div>
-          </div>
-          <div class="fp-section" id="baseVelhoTipoGroup" style="display:none;">
-            <h4 class="fp-section-title">Tipo</h4>
-            <div class="fp-toggle" id="baseVelhoTipoSeg" role="group" aria-label="Tipo Base/VELHO">
-              <button type="button" class="fp-toggle-btn active" id="btnBaseVelhoTipoAll" onclick="setBaseVelhoTipo('')">Todos</button>
-              <button type="button" class="fp-toggle-btn" id="btnBaseVelhoTipoLF" onclick="setBaseVelhoTipo('long')">Long Form</button>
-              <button type="button" class="fp-toggle-btn" id="btnBaseVelhoTipoShorts" onclick="setBaseVelhoTipo('shorts')">Shorts</button>
-            </div>
-          </div>
-          <div class="fp-section" id="filterTipoGroup" style="display:none;">
-            <h4 class="fp-section-title">Tipo</h4>
-            <div class="fp-toggle fantasy-tipo-seg" id="fantasyTipoSeg" role="group" aria-label="Tipo Fantasy">
-              <button type="button" class="fp-toggle-btn active" id="btnFantasyTipoAll" onclick="setFantasyFormatFilter('')">Todos</button>
-              <button type="button" class="fp-toggle-btn" id="btnFantasyTipoLF" onclick="setFantasyFormatFilter('long')">Long Form</button>
-              <button type="button" class="fp-toggle-btn" id="btnFantasyTipoShorts" onclick="setFantasyFormatFilter('shorts')">Shorts</button>
-              <button type="button" class="fp-toggle-btn" id="btnFantasyTipoLive" onclick="setFantasyFormatFilter('live')">Live</button>
-              <button type="button" class="fp-toggle-btn" id="btnFantasyTipoBio" onclick="setFantasyFormatFilter('bio')">BIO</button>
-            </div>
-          </div>
-
-          <div class="fp-section">
-            <h4 class="fp-section-title">Categorias</h4>
-            <div class="fp-chips" id="categoryChips" role="group" aria-label="Categorias"></div>
-            <div id="catWrap" style="display:none;">
-              <input type="text" id="filterCategoriaInput" readonly>
-              <div class="title-dropdown" id="catDropdown"></div>
-            </div>
-          </div>
-
-          <div class="fp-section" id="filterValoresSection" data-collapsed="true">
-            <h4 class="fp-section-title fp-collapsible" onclick="toggleValoresSection(event)">
-              Valores
-              <span class="fp-collapse-chevron" aria-hidden="true">▼</span>
-            </h4>
-            <div class="fp-valores-body">
-            <div class="filter-ranges-grid">
-              <div class="filter-group filter-range-group" data-range="views">
-                <label>Views</label>
-                <div class="filter-range">
-                  <input type="number" id="filterViewsMin" step="1" inputmode="numeric" placeholder="-">
-                  <div class="filter-range-track-wrap">
-                    <div class="filter-range-rail"></div>
-                    <div class="filter-range-fill" id="filterViewsFill"></div>
-                    <input type="range" id="filterViewsMinRange" min="0" max="1000" step="1" aria-label="Views mínimo">
-                    <input type="range" id="filterViewsMaxRange" min="0" max="1000" step="1" aria-label="Views máximo">
-                  </div>
-                  <input type="number" id="filterViewsMax" step="1" inputmode="numeric" placeholder="-">
-                </div>
-              </div>
-              <div class="filter-group filter-range-group" data-range="outlier">
-                <label>Outlier</label>
-                <div class="filter-range">
-                  <input type="number" id="filterOutlierMin" step="0.1" inputmode="decimal" placeholder="-">
-                  <div class="filter-range-track-wrap">
-                    <div class="filter-range-rail"></div>
-                    <div class="filter-range-fill" id="filterOutlierFill"></div>
-                    <input type="range" id="filterOutlierMinRange" min="0" max="1000" step="1" aria-label="Outlier mínimo">
-                    <input type="range" id="filterOutlierMaxRange" min="0" max="1000" step="1" aria-label="Outlier máximo">
-                  </div>
-                  <input type="number" id="filterOutlierMax" step="0.1" inputmode="decimal" placeholder="-">
-                </div>
-              </div>
-              <div class="filter-group filter-range-group" data-range="ctr">
-                <label>CTR %</label>
-                <div class="filter-range">
-                  <input type="number" id="filterCtrMin" step="0.1" inputmode="decimal" placeholder="-">
-                  <div class="filter-range-track-wrap">
-                    <div class="filter-range-rail"></div>
-                    <div class="filter-range-fill" id="filterCtrFill"></div>
-                    <input type="range" id="filterCtrMinRange" min="0" max="1000" step="1" aria-label="CTR mínimo">
-                    <input type="range" id="filterCtrMaxRange" min="0" max="1000" step="1" aria-label="CTR máximo">
-                  </div>
-                  <input type="number" id="filterCtrMax" step="0.1" inputmode="decimal" placeholder="-">
-                </div>
-              </div>
-              <div class="filter-group filter-range-group" data-range="duration">
-                <label>Avg View Duration</label>
-                <div class="filter-range">
-                  <input type="text" id="filterDurMin" class="filter-range-mss" inputmode="numeric" placeholder="m:ss" aria-label="Avg View Duration mínimo" autocomplete="off">
-                  <div class="filter-range-track-wrap">
-                    <div class="filter-range-rail"></div>
-                    <div class="filter-range-fill" id="filterDurFill"></div>
-                    <input type="range" id="filterDurMinRange" min="0" max="1000" step="1" aria-label="Avg View Duration mínimo">
-                    <input type="range" id="filterDurMaxRange" min="0" max="1000" step="1" aria-label="Avg View Duration máximo">
-                  </div>
-                  <input type="text" id="filterDurMax" class="filter-range-mss" inputmode="numeric" placeholder="m:ss" aria-label="Avg View Duration máximo" autocomplete="off">
-                </div>
-              </div>
-              <div class="filter-group filter-range-group" data-range="gancho">
-                <label>Gancho %</label>
-                <div class="filter-range">
-                  <input type="number" id="filterGanchoMin" step="0.1" inputmode="decimal" placeholder="-">
-                  <div class="filter-range-track-wrap">
-                    <div class="filter-range-rail"></div>
-                    <div class="filter-range-fill" id="filterGanchoFill"></div>
-                    <input type="range" id="filterGanchoMinRange" min="0" max="1000" step="1" aria-label="Gancho mínimo">
-                    <input type="range" id="filterGanchoMaxRange" min="0" max="1000" step="1" aria-label="Gancho máximo">
-                  </div>
-                  <input type="number" id="filterGanchoMax" step="0.1" inputmode="decimal" placeholder="-">
-                </div>
-              </div>
-              <div class="filter-group filter-range-group" data-range="avgviewed">
-                <label>Avg Viewed %</label>
-                <div class="filter-range">
-                  <input type="number" id="filterAvgViewedMin" step="0.1" inputmode="decimal" placeholder="-">
-                  <div class="filter-range-track-wrap">
-                    <div class="filter-range-rail"></div>
-                    <div class="filter-range-fill" id="filterAvgViewedFill"></div>
-                    <input type="range" id="filterAvgViewedMinRange" min="0" max="1000" step="1" aria-label="Avg Viewed mínimo">
-                    <input type="range" id="filterAvgViewedMaxRange" min="0" max="1000" step="1" aria-label="Avg Viewed máximo">
-                  </div>
-                  <input type="number" id="filterAvgViewedMax" step="0.1" inputmode="decimal" placeholder="-">
-                </div>
-              </div>
-            </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -2000,8 +1850,181 @@
   </div>
 </div>
 
+<!-- Sidebar fora do chrome: backdrop-filter do header quebrava position:fixed e cobria a tela -->
+<aside class="filters-popover" id="filtersPopover" role="dialog" aria-label="Filtros" aria-hidden="true">
+  <div class="filters-popover-head">
+    <h3>Filtros</h3>
+    <button type="button" class="filters-popover-close" onclick="closeFiltersPopover()" title="Fechar" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="filters-card" id="filtersSticky">
+    <select id="filterCreator" hidden aria-hidden="true"><option value="">Todos</option></select>
+
+    <div class="fp-section" id="fpDateSection">
+      <h4 class="fp-section-title">Data</h4>
+      <button type="button" class="fp-date-summary" id="btnDateSummary" onclick="toggleDatePresetPanel(event)" aria-haspopup="listbox" aria-expanded="false">
+        <span class="fp-date-summary-text" id="dateSummaryText">Todo o período</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="fp-date-panel" id="datePresetPanel" role="listbox" aria-label="Presets de data">
+        <div class="fp-date-panel-title">Data</div>
+        <div id="datePresetList"></div>
+        <div class="fp-date-custom" id="fpDateCustom">
+          <div class="fp-date-row">
+            <div class="filter-group">
+              <label id="filterDateStartLabel">Início</label>
+              <input type="date" id="filterDateStart">
+            </div>
+            <div class="filter-group">
+              <label id="filterDateEndLabel">Fim</label>
+              <input type="date" id="filterDateEnd">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group fp-week-group" hidden aria-hidden="true">
+        <label id="filterWeekLabel">Semana</label>
+        <div class="title-search-wrap" id="weekWrap">
+          <input type="text" id="filterWeekInput" placeholder="Todas as Semanas" readonly>
+          <div class="title-dropdown" id="weekDropdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fp-section">
+      <h4 class="fp-section-title">Criadores</h4>
+      <div class="fp-toggle" id="creatorToggle" role="group" aria-label="Criadores"></div>
+    </div>
+
+    <div class="fp-section" id="dashboardTipoGroup">
+      <h4 class="fp-section-title">Tipo</h4>
+      <div class="fp-toggle" id="dashFormatSeg" role="group" aria-label="Tipo do Dashboard">
+        <button type="button" class="fp-toggle-btn active" id="btnDashFormatLF" onclick="setDashboardFormat('longform')">Long Form</button>
+        <button type="button" class="fp-toggle-btn" id="btnDashFormatShorts" onclick="setDashboardFormat('shorts')">Shorts</button>
+      </div>
+    </div>
+    <div class="fp-section" id="baseVelhoTipoGroup" style="display:none;">
+      <h4 class="fp-section-title">Tipo</h4>
+      <div class="fp-toggle" id="baseVelhoTipoSeg" role="group" aria-label="Tipo Base/VELHO">
+        <button type="button" class="fp-toggle-btn active" id="btnBaseVelhoTipoAll" onclick="setBaseVelhoTipo('')">Todos</button>
+        <button type="button" class="fp-toggle-btn" id="btnBaseVelhoTipoLF" onclick="setBaseVelhoTipo('long')">Long Form</button>
+        <button type="button" class="fp-toggle-btn" id="btnBaseVelhoTipoShorts" onclick="setBaseVelhoTipo('shorts')">Shorts</button>
+      </div>
+    </div>
+    <div class="fp-section" id="filterTipoGroup" style="display:none;">
+      <h4 class="fp-section-title">Tipo</h4>
+      <div class="fp-toggle fantasy-tipo-seg" id="fantasyTipoSeg" role="group" aria-label="Tipo Fantasy">
+        <button type="button" class="fp-toggle-btn active" id="btnFantasyTipoAll" onclick="setFantasyFormatFilter('')">Todos</button>
+        <button type="button" class="fp-toggle-btn" id="btnFantasyTipoLF" onclick="setFantasyFormatFilter('long')">Long Form</button>
+        <button type="button" class="fp-toggle-btn" id="btnFantasyTipoShorts" onclick="setFantasyFormatFilter('shorts')">Shorts</button>
+        <button type="button" class="fp-toggle-btn" id="btnFantasyTipoLive" onclick="setFantasyFormatFilter('live')">Live</button>
+        <button type="button" class="fp-toggle-btn" id="btnFantasyTipoBio" onclick="setFantasyFormatFilter('bio')">BIO</button>
+      </div>
+    </div>
+
+    <div class="fp-section">
+      <h4 class="fp-section-title">Categorias</h4>
+      <div class="fp-chips" id="categoryChips" role="group" aria-label="Categorias"></div>
+      <div id="catWrap" style="display:none;">
+        <input type="text" id="filterCategoriaInput" readonly>
+        <div class="title-dropdown" id="catDropdown"></div>
+      </div>
+    </div>
+
+    <div class="fp-section" id="filterValoresSection" data-collapsed="true">
+      <h4 class="fp-section-title fp-collapsible" onclick="toggleValoresSection(event)">
+        Valores
+        <span class="fp-collapse-chevron" aria-hidden="true">▼</span>
+      </h4>
+      <div class="fp-valores-body">
+      <div class="filter-ranges-grid">
+        <div class="filter-group filter-range-group" data-range="views">
+          <label>Views</label>
+          <div class="filter-range">
+            <input type="number" id="filterViewsMin" step="1" inputmode="numeric" placeholder="-">
+            <div class="filter-range-track-wrap">
+              <div class="filter-range-rail"></div>
+              <div class="filter-range-fill" id="filterViewsFill"></div>
+              <input type="range" id="filterViewsMinRange" min="0" max="1000" step="1" aria-label="Views mínimo">
+              <input type="range" id="filterViewsMaxRange" min="0" max="1000" step="1" aria-label="Views máximo">
+            </div>
+            <input type="number" id="filterViewsMax" step="1" inputmode="numeric" placeholder="-">
+          </div>
+        </div>
+        <div class="filter-group filter-range-group" data-range="outlier">
+          <label>Outlier</label>
+          <div class="filter-range">
+            <input type="number" id="filterOutlierMin" step="0.1" inputmode="decimal" placeholder="-">
+            <div class="filter-range-track-wrap">
+              <div class="filter-range-rail"></div>
+              <div class="filter-range-fill" id="filterOutlierFill"></div>
+              <input type="range" id="filterOutlierMinRange" min="0" max="1000" step="1" aria-label="Outlier mínimo">
+              <input type="range" id="filterOutlierMaxRange" min="0" max="1000" step="1" aria-label="Outlier máximo">
+            </div>
+            <input type="number" id="filterOutlierMax" step="0.1" inputmode="decimal" placeholder="-">
+          </div>
+        </div>
+        <div class="filter-group filter-range-group" data-range="ctr">
+          <label>CTR %</label>
+          <div class="filter-range">
+            <input type="number" id="filterCtrMin" step="0.1" inputmode="decimal" placeholder="-">
+            <div class="filter-range-track-wrap">
+              <div class="filter-range-rail"></div>
+              <div class="filter-range-fill" id="filterCtrFill"></div>
+              <input type="range" id="filterCtrMinRange" min="0" max="1000" step="1" aria-label="CTR mínimo">
+              <input type="range" id="filterCtrMaxRange" min="0" max="1000" step="1" aria-label="CTR máximo">
+            </div>
+            <input type="number" id="filterCtrMax" step="0.1" inputmode="decimal" placeholder="-">
+          </div>
+        </div>
+        <div class="filter-group filter-range-group" data-range="duration">
+          <label>Avg View Duration</label>
+          <div class="filter-range">
+            <input type="text" id="filterDurMin" class="filter-range-mss" inputmode="numeric" placeholder="m:ss" aria-label="Avg View Duration mínimo" autocomplete="off">
+            <div class="filter-range-track-wrap">
+              <div class="filter-range-rail"></div>
+              <div class="filter-range-fill" id="filterDurFill"></div>
+              <input type="range" id="filterDurMinRange" min="0" max="1000" step="1" aria-label="Avg View Duration mínimo">
+              <input type="range" id="filterDurMaxRange" min="0" max="1000" step="1" aria-label="Avg View Duration máximo">
+            </div>
+            <input type="text" id="filterDurMax" class="filter-range-mss" inputmode="numeric" placeholder="m:ss" aria-label="Avg View Duration máximo" autocomplete="off">
+          </div>
+        </div>
+        <div class="filter-group filter-range-group" data-range="gancho">
+          <label>Gancho %</label>
+          <div class="filter-range">
+            <input type="number" id="filterGanchoMin" step="0.1" inputmode="decimal" placeholder="-">
+            <div class="filter-range-track-wrap">
+              <div class="filter-range-rail"></div>
+              <div class="filter-range-fill" id="filterGanchoFill"></div>
+              <input type="range" id="filterGanchoMinRange" min="0" max="1000" step="1" aria-label="Gancho mínimo">
+              <input type="range" id="filterGanchoMaxRange" min="0" max="1000" step="1" aria-label="Gancho máximo">
+            </div>
+            <input type="number" id="filterGanchoMax" step="0.1" inputmode="decimal" placeholder="-">
+          </div>
+        </div>
+        <div class="filter-group filter-range-group" data-range="avgviewed">
+          <label>Avg Viewed %</label>
+          <div class="filter-range">
+            <input type="number" id="filterAvgViewedMin" step="0.1" inputmode="decimal" placeholder="-">
+            <div class="filter-range-track-wrap">
+              <div class="filter-range-rail"></div>
+              <div class="filter-range-fill" id="filterAvgViewedFill"></div>
+              <input type="range" id="filterAvgViewedMinRange" min="0" max="1000" step="1" aria-label="Avg Viewed mínimo">
+              <input type="range" id="filterAvgViewedMaxRange" min="0" max="1000" step="1" aria-label="Avg Viewed máximo">
+            </div>
+            <input type="number" id="filterAvgViewedMax" step="0.1" inputmode="decimal" placeholder="-">
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
 <!-- MAIN (Tab: Dashboard) -->
-<div class="main" id="panelDashboard">
+<div class="main" id="panelDashboard" style="display:none;">
 
   <!-- KPI SECTION -->
   <div class="section-header" onclick="toggleSection(this)" data-collapsed="true">
@@ -2965,7 +2988,10 @@ function setFiltersSidebarOpen(open) {
   const chrome = document.getElementById('appChrome');
   const brand = document.getElementById('brandToggle');
   syncChromeHeightVar();
-  if (pop) pop.classList.toggle('open', open);
+  if (pop) {
+    pop.classList.toggle('open', open);
+    pop.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
   if (chrome) {
     chrome.classList.toggle('filters-sidebar-open', open);
     chrome.classList.toggle('filters-sidebar-collapsed', !open);
@@ -2985,6 +3011,8 @@ function setFiltersSidebarOpen(open) {
   } else {
     closeDatePresetPanel();
   }
+  // Recalcula charts após o conteúdo ser empurrado
+  if (typeof resizeAllChartsSoon === 'function') resizeAllChartsSoon(240);
 }
 
 function toggleFiltersPopover(ev) {
@@ -3018,18 +3046,14 @@ function scheduleApplyFilters() {
   }, 150);
 }
 
-// pointerdown: evita fechar ao re-renderizar chips/toggles; brand/toggle não fecham como "fora"
-document.addEventListener('pointerdown', (e) => {
-  const pop = document.getElementById('filtersPopover');
-  if (!pop || !pop.classList.contains('open')) return;
-  if (pop.contains(e.target)) return;
-  if (e.target.closest && e.target.closest('#brandToggle, .brand, #btnFiltersToggle, .filter-btns')) return;
-  closeFiltersPopover();
-});
+// Sidebar empurra o conteúdo: não fecha ao clicar nas análises (só logo / ícone / X / Esc)
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeFiltersPopover();
 });
-window.addEventListener('resize', syncChromeHeightVar);
+window.addEventListener('resize', () => {
+  syncChromeHeightVar();
+  if (typeof resizeAllChartsSoon === 'function') resizeAllChartsSoon(80);
+});
 
 function mean(arr) {
   const valid = arr.filter(v => v !== null && v !== undefined && !isNaN(v));
@@ -9368,6 +9392,15 @@ document.addEventListener('DOMContentLoaded', () => {
   syncBaseVelhoTipoUI();
   syncFantasyFormatFilterUI();
   syncDashboardPanels();
+  syncChromeHeightVar();
+  setFiltersSidebarOpen(false);
+  // Mostra shell do VELHO imediatamente (evita tela preta enquanto o CSV carrega)
+  const panelVelho = document.getElementById('panelVelho');
+  if (panelVelho) panelVelho.style.display = '';
+  const velhoGrid = document.getElementById('velhoGrid');
+  if (velhoGrid && !velhoGrid.children.length) {
+    velhoGrid.innerHTML = '<p class="section-desc" style="padding:24px 0;">Carregando vídeos…</p>';
+  }
   if (!isFantasyTabEnabled()) setNumericRangesEnabled(true);
   loadData(); // pipeline principal (dados.csv)
   if (isFantasyTabEnabled()) {
