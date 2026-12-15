@@ -557,6 +557,82 @@
   @media (max-width: 960px) {
     .evergreen-charts-grid { grid-template-columns: 1fr; }
   }
+  .evergreen-block { margin-bottom: 24px; }
+  .evergreen-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .evergreen-card-head .chart-title { margin-bottom: 0; }
+  .evergreen-hint {
+    font-size: 11px;
+    color: var(--gray-500);
+    margin: -6px 0 12px;
+    line-height: 1.4;
+  }
+  .eg-cv-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .eg-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .eg-badge-up { background: rgba(34,197,94,.16); color: #15803d; }
+  .eg-badge-down { background: rgba(245,158,11,.18); color: #b45309; }
+  .eg-badge-stable { background: var(--accent-soft); color: var(--gray-600); }
+  [data-theme="dark"] .eg-badge-up { color: #86efac; }
+  [data-theme="dark"] .eg-badge-down { color: #fbbf24; }
+  .eg-action { font-size: 11px; color: var(--gray-500); font-weight: 500; }
+  .eg-cat-swatch {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  #evergreenDashboard .table-wrap { max-height: 420px; }
+  #evergreenDashboard table.data-table {
+    table-layout: auto;
+    font-size: 12px;
+  }
+  #evergreenDashboard table.data-table td,
+  #evergreenDashboard table.data-table th {
+    font-size: 12px;
+    border-bottom: 1px solid var(--surface-border);
+    vertical-align: middle;
+  }
+  #evergreenDashboard table.data-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--gray-50);
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+  [data-theme="dark"] #evergreenDashboard table.data-table th {
+    background: var(--surface-card);
+  }
+  .eg-var-up { color: #15803d; font-weight: 700; }
+  .eg-var-down { color: #b45309; font-weight: 700; }
+  .eg-var-flat { color: var(--gray-500); font-weight: 600; }
   .fp-date-summary {
     width: 100%;
     display: flex;
@@ -940,8 +1016,7 @@
     background: var(--surface-card);
     color: var(--gray-900);
   }
-  #heatmapMetric, #funnelGroupBy, #funnelGroupByShorts,
-  #feedbackStatusFilter {
+  #heatmapMetric, #funnelGroupBy, #funnelGroupByShorts {
     background: var(--input-bg) !important;
     color: var(--gray-900) !important;
     border-color: var(--input-border) !important;
@@ -1180,22 +1255,16 @@
     overflow: hidden; line-height: 1.4;
   }
   tbody td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11px; font-weight: 400; color: var(--gray-800); }
-  #feedbackStatusFilter,
   #feedbackSearch {
     background: var(--input-bg);
     color: var(--gray-900);
     border: 1px solid var(--input-border);
     border-radius: var(--radius-sm);
   }
-  #feedbackStatusFilter:focus,
   #feedbackSearch:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-glow);
     outline: none;
-  }
-  [data-theme="dark"] #feedbackStatusFilter option {
-    background: #14151A;
-    color: #e2e8f0;
   }
   .creator-tag {
     display: inline-block;
@@ -1918,45 +1987,37 @@
   .dash-main { container: dashmain / inline-size; }
   .dash-layout {
     display: grid;
-    grid-template-columns: minmax(0, 50fr) minmax(0, 13fr) minmax(0, 37fr);
+    grid-template-columns: minmax(0, 38fr) minmax(0, 25fr) minmax(0, 37fr);
     grid-template-areas:
-      "main  main   videos"
-      "heat  matrix matrix";
+      "kpis kpis videos"
+      "temp dist matrix"
+      "heat heat heat";
     gap: 18px;
     align-items: stretch;
   }
-  .dash-area-main { grid-area: main; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .dash-layout > .dash-kpis { grid-area: kpis; }
   .dash-layout > .dash-videos { grid-area: videos; }
-  .dash-layout > .dash-heat { grid-area: heat; }
+  .dash-layout > .dash-temporal { grid-area: temp; }
+  .dash-layout > .dash-dist { grid-area: dist; }
   .dash-layout > .dash-matrix { grid-area: matrix; }
-  .dash-layout > .dash-videos, .dash-layout > .dash-heat, .dash-layout > .dash-matrix { display: flex; flex-direction: column; }
+  .dash-layout > .dash-heat { grid-area: heat; }
+  .dash-layout > .dash-block { display: flex; flex-direction: column; }
   .dash-layout > .dash-block > .dash-card { flex: 1; min-height: 0; }
+  .dash-kpis > .dash-kpi-grid { flex: 1; }
   .dash-block { min-width: 0; }
   .dash-block > .section-header { margin-bottom: 10px; }
   .dash-block > .section-desc { margin: -4px 0 10px; }
-  .dash-row-2 {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    gap: 18px;
-    align-items: stretch;
-  }
-  .dash-row-2 > .dash-block { display: flex; flex-direction: column; }
-  .dash-row-2 > .dash-block > .dash-card { flex: 1; }
   .dash-card { padding: 14px 16px; margin: 0; }
-  .dash-card-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .dash-card-sub { font-size: 11px; color: var(--gray-500); margin-bottom: 10px; }
-  .dash-temp-wrap, .dash-dist-wrap { position: relative; height: 250px; }
+  .dash-temporal > .dash-card, .dash-dist > .dash-card, .dash-matrix > .dash-card { display: flex; flex-direction: column; }
+  .dash-card-head { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; margin-bottom: 10px; min-height: 30px; }
+  .dash-card-title { font-size: 13px; font-weight: 700; color: var(--gray-700); text-transform: uppercase; letter-spacing: .6px; margin: 0; line-height: 1.3; }
+  .dash-card-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .dash-card-sub { font-size: 11px; color: var(--gray-500); margin: -4px 0 10px; }
+  /* Canvas absolutely positioned so the chart fills the stretched card without feeding back into row height */
+  .dash-temp-wrap, .dash-dist-wrap, .dash-matrix-wrap { position: relative; flex: 1 1 0; min-height: 260px; }
+  .dash-temp-wrap > canvas, .dash-dist-wrap > canvas, .dash-matrix-wrap > canvas { position: absolute; top: 0; left: 0; }
   .dash-temp-wrap canvas { cursor: pointer; }
-  .dash-comparison-badge {
-    padding: 6px 10px; margin-bottom: 8px;
-    background: var(--blue-50); border: 1px solid var(--blue-100); border-radius: 8px;
-    font-size: 11px; color: var(--blue-600);
-  }
-  .dash-temp-mode .toggle-btn, .dash-comp-btns .toggle-btn { height: 30px; padding: 0 10px; font-size: 11px; }
-  .dash-comp-btns {
-    display: inline-flex; border: 1px solid var(--input-border); border-radius: var(--radius-sm);
-    overflow: hidden; background: var(--input-bg);
-  }
+  .dash-temp-mode .toggle-btn { height: 30px; padding: 0 10px; font-size: 11px; }
   .dash-metric-btn {
     background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--radius-sm);
     height: 30px; padding: 0 10px; font-size: 12px; font-weight: 600; color: var(--gray-700);
@@ -1968,6 +2029,7 @@
     background: var(--surface-card); border: 1px solid var(--surface-border); border-radius: 10px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
   }
+  .dash-card-tools .dash-dd, .dash-heat-toolbar .dash-dd { left: auto; right: 0; }
   .dash-dd > div { padding: 7px 12px; font-size: 12px; cursor: pointer; border-radius: 6px; color: var(--gray-700); }
   .dash-dd > div:hover { background: var(--accent-soft); color: var(--accent); }
   .dash-select {
@@ -1997,11 +2059,11 @@
     font-size: 12px; font-weight: 700; color: var(--gray-700);
   }
   .dv-head-hint { font-size: 10.5px; font-weight: 500; color: var(--gray-500); }
-  .dv-list { flex: 1 1 0; min-height: 420px; overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 8px; scrollbar-width: thin; }
-  .dv-date {
-    position: sticky; top: 0; z-index: 1; background: var(--surface-card);
-    font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
-    color: var(--gray-500); padding: 10px 8px 6px;
+  /* ~4 rows visible (row = 59px thumb + 12px padding) */
+  .dv-list {
+    --dv-visible: calc(4 * 71px + 14px);
+    flex: 1 1 0; min-height: var(--dv-visible); max-height: var(--dv-visible);
+    overflow-y: auto; overscroll-behavior: contain; padding: 6px 6px 8px; scrollbar-width: thin;
   }
   .dv-row {
     display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px;
@@ -2021,34 +2083,27 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     transition: color .15s;
   }
-  .dv-metrics { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--gray-500); }
+  .dv-metrics {
+    font-size: 11px; color: var(--gray-500); line-height: 1.35;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .dv-metric b { font-weight: 700; color: var(--gray-700); font-variant-numeric: tabular-nums; }
   .dv-metric.perf-good b { color: var(--performance-good); }
   .dv-metric.perf-mid b { color: var(--performance-mid); }
   .dv-metric.perf-bad b { color: var(--performance-bad); }
-  .dv-outlier {
-    padding: 1px 7px; border-radius: 999px; font-weight: 700; font-size: 10.5px;
-    background: var(--input-bg); color: var(--gray-600); font-variant-numeric: tabular-nums;
-  }
-  .dv-outlier.perf-good { color: var(--performance-good); background: color-mix(in srgb, var(--performance-good) 14%, transparent); }
-  .dv-outlier.perf-mid { color: var(--performance-mid); background: color-mix(in srgb, var(--performance-mid) 14%, transparent); }
-  .dv-outlier.perf-bad { color: var(--performance-bad); background: color-mix(in srgb, var(--performance-bad) 12%, transparent); }
+  .dv-sep { color: var(--gray-300); margin: 0 5px; }
   .dv-empty { padding: 28px 12px; text-align: center; font-size: 12px; color: var(--gray-500); }
   .dv-sentinel { height: 1px; }
 
   /* Matriz */
-  .dash-matrix-wrap { position: relative; height: 360px; }
   .dash-matrix-wrap canvas { cursor: pointer; }
-  .dm-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-  .dm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10px; color: var(--gray-500); }
-  .dm-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .dm-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
-  .dm-note { font-size: 10px; color: var(--gray-400); }
+  .dm-note { font-size: 10px; color: var(--gray-400); margin-top: 8px; }
 
   /* Heatmap section — mode switcher */
   .dash-heat-card { padding: 12px 14px 14px; display: flex; flex-direction: column; }
   .dash-heat-pane[data-pane="funil"] { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .dash-heat-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .dash-heat-card > .dash-card-head { margin-bottom: 12px; }
+  .dash-heat-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-left: auto; }
   .dash-mode-seg {
     display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px;
     background: var(--input-bg); border: 1px solid var(--input-border);
@@ -2066,7 +2121,7 @@
   #panelShorts .dash-mode-btn.active { color: var(--shorts-accent); }
   .dash-heat-ctrl { display: flex; align-items: center; gap: 8px; }
   .dash-heat-ctrl[hidden], .dash-heat-hint[hidden], .dash-heat-pane[hidden] { display: none !important; }
-  .dash-heat-hint { margin-left: auto; font-size: 10.5px; color: var(--gray-500); }
+  .dash-heat-hint { display: block; font-size: 10.5px; color: var(--gray-500); margin: -4px 0 10px; }
   .dash-heat-count { font-size: 11px; color: var(--gray-500); font-weight: 600; }
 
   /* Heatmap tables — rounded SaaS look */
@@ -2121,6 +2176,14 @@
   .fb-status-card { margin-bottom: 16px; padding: 16px 20px 14px; }
   .fb-status-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .fb-status-sub { font-size: 11px; color: var(--gray-500); }
+  .fb-status-head-right { display: flex; align-items: center; gap: 10px; }
+  .fb-status-clear {
+    height: 26px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+    font-size: 11px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid transparent; transition: border-color .15s;
+  }
+  .fb-status-clear:hover { border-color: var(--accent); }
+  .fb-status-clear[hidden] { display: none; }
   .fb-status-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; align-items: end; }
   .fb-bar {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -2147,13 +2210,15 @@
 
   @container dashmain (max-width: 1080px) {
     .dash-layout {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "main" "videos" "heat" "matrix";
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: "kpis kpis" "videos videos" "temp temp" "dist matrix" "heat heat";
     }
-    .dv-list { flex: none; height: 520px; }
   }
   @container dashmain (max-width: 820px) {
-    .dash-row-2 { grid-template-columns: minmax(0, 1fr); }
+    .dash-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "kpis" "videos" "temp" "dist" "matrix" "heat";
+    }
   }
   @container dashmain (max-width: 640px) {
     .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2406,10 +2471,9 @@
 <!-- MAIN (Tab: Dashboard) -->
 <div class="main dash-main" id="panelDashboard" style="display:none;">
 <div class="dash-layout">
-  <div class="dash-area-main">
 
     <!-- KPI SECTION -->
-    <section class="dash-block">
+    <section class="dash-block dash-kpis">
       <div class="section-header" onclick="toggleSection(this)" data-collapsed="true">
         <div class="section-divider"><span class="section-toggle">▼</span></div>
         <h2>Visão Geral · KPIs</h2>
@@ -2479,12 +2543,21 @@
       </div>
     </section>
 
-    <div class="dash-row-2">
-      <!-- EVOLUÇÃO TEMPORAL -->
-      <section class="dash-block dash-temporal">
-        <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Evolução Temporal</h2></div>
-        <div class="chart-card dash-card" id="tempChartCard">
-          <div class="dash-card-toolbar">
+    <!-- VÍDEOS -->
+    <section class="dash-block dash-videos">
+      <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Vídeos</h2></div>
+      <div class="chart-card dash-card dash-videos-card dash-keep-period">
+        <div class="dv-head"><span id="dashVideosCount">—</span><span class="dv-head-hint">Mais recentes primeiro</span></div>
+        <div class="dv-list" id="dashVideosList"></div>
+      </div>
+    </section>
+
+    <!-- EVOLUÇÃO TEMPORAL -->
+    <section class="dash-block dash-temporal">
+      <div class="chart-card dash-card" id="tempChartCard">
+        <div class="dash-card-head">
+          <h3 class="dash-card-title">Evolução Temporal</h3>
+          <div class="dash-card-tools">
             <div style="position:relative;">
               <button id="btnTempMetric" class="dash-metric-btn" onclick="toggleTempMetricDD()">
                 <span id="tempMetricLabel">Soma de Views</span> <span style="font-size:10px;opacity:.6;">▾</span>
@@ -2503,36 +2576,40 @@
               <button id="btnTempWeek" class="toggle-btn" onclick="setTempMode('week')">Semana</button>
               <button id="btnTempMonth" class="toggle-btn active" onclick="setTempMode('month')">Mês</button>
             </div>
-            <div class="dash-comp-btns">
-              <button id="btnComp30" class="toggle-btn" onclick="showComparison(30)">vs 30d</button>
-              <button id="btnComp90" class="toggle-btn" onclick="showComparison(90)">vs 90d</button>
-            </div>
             <div id="dashPeriodBadge" class="dash-period-badge" aria-live="polite">
               <span id="dashPeriodBadgeText">Período: —</span>
               <button type="button" onclick="clearDashboardTemporalPeriod()" title="Limpar período" aria-label="Limpar período">×</button>
             </div>
           </div>
-          <div id="comparisonBadge" class="dash-comparison-badge" style="display:none;"></div>
-          <div class="dash-temp-wrap"><canvas id="chartTempViews"></canvas></div>
         </div>
-      </section>
+        <div class="dash-temp-wrap"><canvas id="chartTempViews"></canvas></div>
+      </div>
+    </section>
 
-      <!-- DISTRIBUIÇÃO DE VIEWS -->
-      <section class="dash-block dash-dist">
-        <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Distribuição de Views</h2></div>
-        <div class="chart-card dash-card">
-          <div class="dash-card-sub">Quantidade de vídeos por faixa de 20K views</div>
-          <div class="dash-dist-wrap"><canvas id="chartHistViews"></canvas></div>
-        </div>
-      </section>
-    </div>
-  </div>
+    <!-- DISTRIBUIÇÃO DE VIEWS -->
+    <section class="dash-block dash-dist">
+      <div class="chart-card dash-card">
+        <div class="dash-card-head"><h3 class="dash-card-title">Distribuição de Views</h3></div>
+        <div class="dash-card-sub">Quantidade de vídeos por faixa de 20K views (último: &gt;100K)</div>
+        <div class="dash-dist-wrap"><canvas id="chartHistViews"></canvas></div>
+      </div>
+    </section>
+
+    <!-- MATRIZ -->
+    <section class="dash-block dash-matrix">
+      <div class="chart-card dash-card">
+        <div class="dash-card-head"><h3 class="dash-card-title">Matriz · Avg View Duration × Impressões</h3></div>
+        <div class="dash-matrix-wrap"><canvas id="chartScatter"></canvas></div>
+        <div id="scatterMedianNote" class="dm-note"></div>
+      </div>
+    </section>
 
     <!-- HEATMAP INDICADORES (modos: Indicadores · Criador × Categoria · Funil) -->
     <section class="dash-block dash-heat">
-      <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2 id="dashHeatTitle">Heatmap Indicadores</h2></div>
       <div class="chart-card dash-card dash-heat-card" id="dashHeatCard">
-        <div class="dash-heat-toolbar dash-keep-period">
+        <div class="dash-card-head dash-keep-period">
+          <h3 class="dash-card-title" id="dashHeatTitle">Heatmap Indicadores</h3>
+          <div class="dash-heat-toolbar">
           <div class="dash-mode-seg" role="tablist" aria-label="Visualização">
             <button type="button" class="dash-mode-btn active" data-mode="indicadores" onclick="setDashHeatMode('indicadores')" title="Heatmap Indicadores" aria-label="Heatmap Indicadores"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
             <button type="button" class="dash-mode-btn" data-mode="criador" onclick="setDashHeatMode('criador')" title="Heatmap Criador × Categoria" aria-label="Heatmap Criador × Categoria"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M2.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15 6h6M15 11h6M15 16h6"/></svg></button>
@@ -2568,34 +2645,13 @@
               <option value="categoria">Por Categoria</option>
             </select>
           </div>
-          <span class="dash-heat-hint" data-for="indicadores">Verde = topo da coluna · vermelho = base</span>
-          <span class="dash-heat-hint" data-for="criador" hidden>Verde = top 25% · amarelo = meio · vermelho = bottom 25%</span>
-          <span class="dash-heat-hint" data-for="funil" hidden>Impressões → Views (CTR) · demais etapas sobre Views</span>
+          </div>
         </div>
+        <span class="dash-heat-hint" data-for="criador" hidden>Verde = top 25% · amarelo = meio · vermelho = bottom 25%</span>
+        <span class="dash-heat-hint" data-for="funil" hidden>Impressões → Views (CTR) · demais etapas sobre Views</span>
         <div class="dash-heat-pane" data-pane="indicadores"><div class="hm-wrap"><div id="durationTableContainer"></div></div></div>
         <div class="dash-heat-pane" data-pane="criador" hidden><div class="hm-wrap"><div id="heatmapContainer"></div></div></div>
         <div class="dash-heat-pane" data-pane="funil" hidden><div id="funnelContainer" class="ff-container"></div></div>
-      </div>
-    </section>
-
-    <!-- VÍDEOS -->
-    <section class="dash-block dash-videos">
-      <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Vídeos</h2></div>
-      <div class="chart-card dash-card dash-videos-card dash-keep-period">
-        <div class="dv-head"><span id="dashVideosCount">—</span><span class="dv-head-hint">Mais recentes primeiro</span></div>
-        <div class="dv-list" id="dashVideosList"></div>
-      </div>
-    </section>
-
-    <!-- MATRIZ -->
-    <section class="dash-block dash-matrix">
-      <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Matriz · Avg View Duration × Impressões</h2></div>
-      <div class="chart-card dash-card">
-        <div class="dash-matrix-wrap"><canvas id="chartScatter"></canvas></div>
-        <div class="dm-foot">
-          <div id="scatterLegend" class="dm-legend"></div>
-          <div id="scatterMedianNote" class="dm-note"></div>
-        </div>
       </div>
     </section>
 </div>
@@ -2604,11 +2660,13 @@
 <div id="panelFeedbacks" class="main" style="display:none;">
 
   <div class="section-header" onclick="toggleSection(this)" data-collapsed="false"><div class="section-divider"><span class="section-toggle">▼</span></div><h2 id="feedbackSectionTitle">Feedback Automático · Long Form</h2></div>
-  <div class="section-desc feedback-rules" id="feedbackSectionDesc"></div>
   <div class="chart-card fb-status-card">
     <div class="fb-status-head">
       <div class="chart-title" style="margin:0;">% de vídeos por status</div>
-      <span class="fb-status-sub" id="feedbackStatusChartSub">—</span>
+      <div class="fb-status-head-right">
+        <span class="fb-status-sub" id="feedbackStatusChartSub">—</span>
+        <button type="button" id="feedbackStatusClear" class="fb-status-clear" onclick="setFeedbackStatusSel('')" hidden>Todos</button>
+      </div>
     </div>
     <div class="fb-status-bars" id="feedbackStatusChart"></div>
   </div>
@@ -2616,14 +2674,6 @@
     <div class="table-toolbar">
       <h3 id="feedbackTitle">Todos os vídeos</h3>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select id="feedbackStatusFilter" onchange="renderFeedbackTable()" style="padding:6px 10px;border:1px solid var(--input-border);border-radius:6px;font-size:12px;background:var(--input-bg);color:var(--gray-900);">
-          <option value="">Todos os diagnósticos</option>
-          <option value="Escalar">🟢 Escalar</option>
-          <option value="Reembalar">🔵 Reembalar</option>
-          <option value="Storytelling">🟡 Storytelling</option>
-          <option value="Chamativo">🟣 Chamativo</option>
-          <option value="Não Escalar">🔴 Não Escalar</option>
-        </select>
         <input type="text" id="feedbackSearch" placeholder="🔍 Buscar vídeo..." oninput="renderFeedbackTable()"
           style="padding:6px 10px;border:1px solid var(--gray-300);border-radius:6px;font-size:12px;width:200px;">
       </div>
@@ -2661,6 +2711,7 @@
     </div>
     <div class="table-footer" id="feedbackFooter"></div>
   </div>
+  <div class="section-desc feedback-rules" id="feedbackSectionDesc"></div>
 
 </div>
 
@@ -2716,10 +2767,9 @@
 <!-- SHORTS (Tab) -->
 <div class="main dash-main" id="panelShorts" style="display:none;">
 <div class="dash-layout">
-  <div class="dash-area-main">
 
     <!-- SHORTS KPIs -->
-    <section class="dash-block">
+    <section class="dash-block dash-kpis">
       <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Shorts · Visão Geral</h2></div>
       <p class="section-desc">Qual é a performance média de cada uma das métricas dos nossos Shorts?</p>
       <div class="kpi-grid dash-kpi-grid">
@@ -2786,12 +2836,21 @@
       </div>
     </section>
 
-    <div class="dash-row-2">
-      <!-- SHORTS EVOLUÇÃO TEMPORAL -->
-      <section class="dash-block dash-temporal">
-        <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Evolução Temporal · Shorts</h2></div>
-        <div class="chart-card dash-card" id="sTempChartCard">
-          <div class="dash-card-toolbar">
+    <!-- SHORTS VÍDEOS -->
+    <section class="dash-block dash-videos">
+      <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Shorts</h2></div>
+      <div class="chart-card dash-card dash-videos-card dash-keep-period">
+        <div class="dv-head"><span id="sDashVideosCount">—</span><span class="dv-head-hint">Mais recentes primeiro</span></div>
+        <div class="dv-list" id="sDashVideosList"></div>
+      </div>
+    </section>
+
+    <!-- SHORTS EVOLUÇÃO TEMPORAL -->
+    <section class="dash-block dash-temporal">
+      <div class="chart-card dash-card" id="sTempChartCard">
+        <div class="dash-card-head">
+          <h3 class="dash-card-title">Evolução Temporal · Shorts</h3>
+          <div class="dash-card-tools">
             <div style="position:relative;">
               <button id="btnSTempMetric" class="dash-metric-btn" onclick="toggleSTempMetricDD()">
                 <span id="sTempMetricLabel">Soma de Views</span> <span style="font-size:10px;opacity:.6;">▾</span>
@@ -2814,26 +2873,35 @@
               <button type="button" onclick="clearDashboardTemporalPeriod()" title="Limpar período" aria-label="Limpar período">×</button>
             </div>
           </div>
-          <div class="dash-temp-wrap"><canvas id="chartSTempViews"></canvas></div>
         </div>
-      </section>
+        <div class="dash-temp-wrap"><canvas id="chartSTempViews"></canvas></div>
+      </div>
+    </section>
 
-      <!-- SHORTS DISTRIBUIÇÃO DE VIEWS -->
-      <section class="dash-block dash-dist">
-        <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Distribuição de Views</h2></div>
-        <div class="chart-card dash-card">
-          <div class="dash-card-sub">Quantidade de Shorts por faixa de 20K views</div>
-          <div class="dash-dist-wrap"><canvas id="chartHistViewsShorts"></canvas></div>
-        </div>
-      </section>
-    </div>
-  </div>
+    <!-- SHORTS DISTRIBUIÇÃO DE VIEWS -->
+    <section class="dash-block dash-dist">
+      <div class="chart-card dash-card">
+        <div class="dash-card-head"><h3 class="dash-card-title">Distribuição de Views</h3></div>
+        <div class="dash-card-sub">Quantidade de Shorts por faixa de 20K views (último: &gt;100K)</div>
+        <div class="dash-dist-wrap"><canvas id="chartHistViewsShorts"></canvas></div>
+      </div>
+    </section>
+
+    <!-- SHORTS MATRIZ -->
+    <section class="dash-block dash-matrix">
+      <div class="chart-card dash-card">
+        <div class="dash-card-head"><h3 class="dash-card-title">Matriz · Avg View Duration × Gancho %</h3></div>
+        <div class="dash-matrix-wrap"><canvas id="chartSScatter"></canvas></div>
+        <div id="sScatterMedianNote" class="dm-note"></div>
+      </div>
+    </section>
 
     <!-- SHORTS HEATMAP INDICADORES (modos: Indicadores · Funil) -->
     <section class="dash-block dash-heat">
-      <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2 id="sDashHeatTitle">Heatmap Indicadores</h2></div>
       <div class="chart-card dash-card dash-heat-card" id="sDashHeatCard">
-        <div class="dash-heat-toolbar dash-keep-period">
+        <div class="dash-card-head dash-keep-period">
+          <h3 class="dash-card-title" id="sDashHeatTitle">Heatmap Indicadores</h3>
+          <div class="dash-heat-toolbar">
           <div class="dash-mode-seg" role="tablist" aria-label="Visualização">
             <button type="button" class="dash-mode-btn active" data-mode="indicadores" onclick="setShortsHeatMode('indicadores')" title="Heatmap Indicadores" aria-label="Heatmap Indicadores"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
             <button type="button" class="dash-mode-btn" data-mode="funil" onclick="setShortsHeatMode('funil')" title="Funil de Engajamento" aria-label="Funil de Engajamento"><svg viewBox="0 0 24 24"><path d="M2 7c4 0 5 3.5 10 3.5S18 7 22 7"/><path d="M2 17c4 0 5-3.5 10-3.5S18 17 22 17"/></svg></button>
@@ -2857,32 +2925,11 @@
               <option value="creator">Por Criador</option>
             </select>
           </div>
-          <span class="dash-heat-hint" data-for="indicadores">Verde = topo da coluna · vermelho = base</span>
-          <span class="dash-heat-hint" data-for="funil" hidden>Impressões → Views · demais etapas sobre Views</span>
+          </div>
         </div>
+        <span class="dash-heat-hint" data-for="funil" hidden>Impressões → Views · demais etapas sobre Views</span>
         <div class="dash-heat-pane" data-pane="indicadores"><div class="hm-wrap"><div id="shortsIndicatorsContainer"></div></div></div>
         <div class="dash-heat-pane" data-pane="funil" hidden><div id="funnelContainerShorts" class="ff-container"></div></div>
-      </div>
-    </section>
-
-    <!-- SHORTS VÍDEOS -->
-    <section class="dash-block dash-videos">
-      <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Shorts</h2></div>
-      <div class="chart-card dash-card dash-videos-card dash-keep-period">
-        <div class="dv-head"><span id="sDashVideosCount">—</span><span class="dv-head-hint">Mais recentes primeiro</span></div>
-        <div class="dv-list" id="sDashVideosList"></div>
-      </div>
-    </section>
-
-    <!-- SHORTS MATRIZ -->
-    <section class="dash-block dash-matrix">
-      <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Matriz · Avg View Duration × Gancho %</h2></div>
-      <div class="chart-card dash-card">
-        <div class="dash-matrix-wrap"><canvas id="chartSScatter"></canvas></div>
-        <div class="dm-foot">
-          <div id="sSScatterLegend" class="dm-legend"></div>
-          <div id="sScatterMedianNote" class="dm-note"></div>
-        </div>
       </div>
     </section>
 </div>
@@ -2936,7 +2983,8 @@
       <div class="section-divider"><span class="section-toggle">▼</span></div>
       <h2>Evergreens · Estabilidade × Volume</h2>
     </div>
-    <p class="section-desc">Bolhas: X = Visualizações Mensais (Mediana), Y = Instabilidade (CV), tamanho ∝ Meses Ativos. Linha tracejada em CV = 1,0. Barras: Top 10 por mediana.</p>
+    <p class="section-desc">Bolhas: X = Visualizações Mensais (Mediana pós-pico), Y = Instabilidade (CV), tamanho ∝ Meses Ativos. Linha tracejada em CV = 1,0. Barras: Top 10 por mediana (maior → menor).</p>
+    <p class="evergreen-hint">Filtro de data do painel = <b>data de publicação</b> (quais vídeos entram). Gráficos de histórico usam os <b>meses de views</b> desses vídeos.</p>
     <div class="evergreen-charts-grid">
       <div class="chart-card">
         <div class="chart-title">Visualizações Mensais (Mediana) × Instabilidade (CV)</div>
@@ -2945,6 +2993,74 @@
       <div class="chart-card">
         <div class="chart-title">Top 10 · Median Views</div>
         <div class="chart-wrap" style="height:360px;"><canvas id="chartEvergreenTop10"></canvas></div>
+      </div>
+    </div>
+
+    <div class="evergreen-block">
+      <div class="chart-card wide">
+        <div class="evergreen-card-head">
+          <div class="chart-title">Catálogo vs. Lançamentos</div>
+          <div class="topn-toggle" role="group" aria-label="Modo Catálogo">
+            <button type="button" class="toggle-btn active" id="btnEgCatalogAbs" onclick="setEvergreenCatalogMode('abs')">Views Absolutas</button>
+            <button type="button" class="toggle-btn" id="btnEgCatalogPct" onclick="setEvergreenCatalogMode('pct')">% Participação (100%)</button>
+          </div>
+        </div>
+        <p class="evergreen-hint">Piso de audiência passiva (Catálogo: ≥3 meses após publicação) vs. hype de lançamentos (&lt;3 meses).</p>
+        <div class="chart-wrap" style="height:320px;"><canvas id="chartEvergreenCatalog"></canvas></div>
+      </div>
+    </div>
+
+    <div class="evergreen-block">
+      <div class="table-card">
+        <div class="table-toolbar">
+          <h3>Eficiência por Categoria</h3>
+          <span class="chart-badge">Elegíveis: Meses Ativos ≥ 3</span>
+        </div>
+        <p class="evergreen-hint" style="padding:0 20px 10px;">Retorno passivo por vídeo produzido. Clique nos cabeçalhos para ordenar.</p>
+        <div class="table-wrap">
+          <table class="data-table" id="egEffTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-egcol="categoria" onclick="sortEvergreenEff('categoria')">Categoria</th>
+                <th class="sortable" data-egcol="videos" onclick="sortEvergreenEff('videos')" style="text-align:right;">Vídeos Elegíveis</th>
+                <th class="sortable" data-egcol="medianPost" onclick="sortEvergreenEff('medianPost')" style="text-align:right;">Mediana Pós-Pico</th>
+                <th class="sortable" data-egcol="cvMean" onclick="sortEvergreenEff('cvMean')" style="text-align:right;">CV Médio</th>
+                <th class="sortable" data-egcol="pctPost" onclick="sortEvergreenEff('pctPost')" style="text-align:right;">% Views Pós-Hype</th>
+                <th class="sortable" data-egcol="hitRate" onclick="sortEvergreenEff('hitRate')" style="text-align:right;">Taxa de Acerto Evergreen</th>
+              </tr>
+            </thead>
+            <tbody id="egEffTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="evergreen-block">
+      <div class="table-card">
+        <div class="table-toolbar">
+          <h3>Tendência Recente (Queda vs. Ascensão)</h3>
+          <div class="topn-toggle" role="group" aria-label="Filtro tendência">
+            <button type="button" class="toggle-btn active" id="btnEgTrendAll" onclick="setEvergreenTrendFilter('all')">Todos</button>
+            <button type="button" class="toggle-btn" id="btnEgTrendUp" onclick="setEvergreenTrendFilter('up')">Em Ascensão</button>
+            <button type="button" class="toggle-btn" id="btnEgTrendDown" onclick="setEvergreenTrendFilter('down')">Em Queda</button>
+          </div>
+        </div>
+        <p class="evergreen-hint" style="padding:0 20px 10px;">Vídeos com Meses Ativos ≥ 6 e Mediana ≥ 500. Índice = Média últimos 3M ÷ Mediana histórica.</p>
+        <div class="table-wrap">
+          <table class="data-table" id="egTrendTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-egtcol="title" onclick="sortEvergreenTrend('title')">Vídeo</th>
+                <th class="sortable" data-egtcol="categoria" onclick="sortEvergreenTrend('categoria')">Categoria</th>
+                <th class="sortable" data-egtcol="median" onclick="sortEvergreenTrend('median')" style="text-align:right;">Mediana Histórica</th>
+                <th class="sortable" data-egtcol="avg3" onclick="sortEvergreenTrend('avg3')" style="text-align:right;">Média Últimos 3M</th>
+                <th class="sortable" data-egtcol="variation" onclick="sortEvergreenTrend('variation')" style="text-align:right;">Variação (%)</th>
+                <th class="sortable" data-egtcol="status" onclick="sortEvergreenTrend('status')">Status / Ação Sugerida</th>
+              </tr>
+            </thead>
+            <tbody id="egTrendTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -3175,6 +3291,18 @@ function fmtNumInt(n) {
 function fmtOutlier(n) {
   if (!Number.isFinite(n)) return '—';
   return n.toFixed(1) + 'x';
+}
+
+/** Decimal pt-BR (ex.: 0,58) */
+function fmtDec(n, digits = 2) {
+  if (!Number.isFinite(n)) return '—';
+  return n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** Percentual pt-BR (ex.: 42,5%) */
+function fmtPctBR(n, digits = 1) {
+  if (!Number.isFinite(n)) return '—';
+  return (n * 100).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + '%';
 }
 
 function outlierDisplayValue(n) {
@@ -3498,11 +3626,17 @@ let filteredFantasy = [];
 let fantasyLoadError = null;
 let fantasyLoaded = false;
 
-// Evergreens — CSV próprio (long-form evergreen)
+// Evergreens — consolidado (evergreen.csv) + histórico mensal (views_mensais_evergreen.csv)
 let allEvergreenData = [];
 let filteredEvergreen = [];
+let allEvergreenMonthly = [];       // long: { videoId, dateKey, views, ... }
+let evergreenMonthlyById = new Map(); // videoId → [{dateKey, views}, ...] sorted
 let evergreenLoadError = null;
 let evergreenLoaded = false;
+let evergreenCatalogMode = 'abs';   // 'abs' | 'pct'
+let evergreenTrendFilter = 'all';  // 'all' | 'up' | 'down'
+let evergreenEffSort = { col: 'medianPost', dir: 'desc' };
+let evergreenTrendSort = { col: 'absDev', dir: 'desc' };
 
 // Dashboard temporal period filter (click on Evolução Temporal)
 let dashboardTemporalPeriodKey = null;   // week key (semana) or YYYY-MM
@@ -5282,13 +5416,14 @@ function parseEvergreenCSV(text) {
   const header = parseCSVLine(lines[0]).map(h => h.replace(/["']/g, '').trim());
   const norm = h => h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const idx = {
+    id: header.findIndex(h => norm(h) === 'video id'),
     title: header.findIndex(h => norm(h) === 'video title'),
     publish: header.findIndex(h => norm(h) === 'publish date'),
     creator: header.findIndex(h => norm(h) === 'creator'),
     category: header.findIndex(h => norm(h) === 'category'),
     median: header.findIndex(h => norm(h) === 'median views'),
-    average: header.findIndex(h => norm(h) === 'average views'),
-    meses: header.findIndex(h => norm(h) === 'meses ativos'),
+    average: header.findIndex(h => ['average views', 'mean views'].includes(norm(h))),
+    meses: header.findIndex(h => ['meses ativos', 'count views'].includes(norm(h))),
     cv: header.findIndex(h => norm(h) === 'cv'),
   };
   const rows = [];
@@ -5310,6 +5445,7 @@ function parseEvergreenCSV(text) {
       return Number.isFinite(n) ? n : null;
     };
     rows.push({
+      videoId: (cols[idx.id] || '').trim(),
       title,
       dataPublicacao,
       creator: (cols[idx.creator] || '').trim(),
@@ -5324,24 +5460,118 @@ function parseEvergreenCSV(text) {
   return rows;
 }
 
+/** Wide CSV (mês em colunas YYYY-MM) → long { videoId, dateKey, views, ... } */
+function parseEvergreenMonthlyCSV(text) {
+  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+  if (!lines.length) return [];
+  const parseCSVLine = line => {
+    const result = []; let cur = ''; let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') { inQ = !inQ; continue; }
+      if (line[i] === ',' && !inQ) { result.push(cur); cur = ''; continue; }
+      cur += line[i];
+    }
+    result.push(cur);
+    return result;
+  };
+  const header = parseCSVLine(lines[0]).map(h => h.replace(/["']/g, '').trim());
+  const norm = h => h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const meta = {
+    id: header.findIndex(h => norm(h) === 'video id'),
+    title: header.findIndex(h => norm(h) === 'video title'),
+    publish: header.findIndex(h => norm(h) === 'publish date'),
+    creator: header.findIndex(h => norm(h) === 'creator'),
+    category: header.findIndex(h => norm(h) === 'category'),
+  };
+  const monthCols = header
+    .map((h, i) => ({ h, i }))
+    .filter(x => /^\d{4}-\d{2}$/.test(x.h));
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const cols = parseCSVLine(lines[i]);
+    const videoId = (cols[meta.id] || '').trim();
+    const title = (cols[meta.title] || '').trim();
+    if (!videoId && !title) continue;
+    const pubRaw = (cols[meta.publish] || '').trim();
+    let dataPublicacao = '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(pubRaw)) dataPublicacao = pubRaw.slice(0, 10);
+    else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(pubRaw)) {
+      const [d, m, y] = pubRaw.split('/');
+      dataPublicacao = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    }
+    const creator = (cols[meta.creator] || '').trim();
+    const categoria = (cols[meta.category] || '').trim() || '(Sem categoria)';
+    monthCols.forEach(({ h, i: mi }) => {
+      const raw = cols[mi];
+      if (raw == null || String(raw).trim() === '') return;
+      const views = parseFloat(String(raw).replace(/\s/g, '').replace(',', '.'));
+      if (!Number.isFinite(views)) return;
+      rows.push({
+        videoId, title, dataPublicacao, creator, categoria,
+        dateKey: h,
+        views,
+      });
+    });
+  }
+  return rows;
+}
+
+function buildEvergreenMonthlyIndex() {
+  evergreenMonthlyById = new Map();
+  allEvergreenMonthly.forEach(r => {
+    if (!r.videoId) return;
+    if (!evergreenMonthlyById.has(r.videoId)) evergreenMonthlyById.set(r.videoId, []);
+    evergreenMonthlyById.get(r.videoId).push({ dateKey: r.dateKey, views: r.views });
+  });
+  evergreenMonthlyById.forEach(arr => arr.sort((a, b) => a.dateKey.localeCompare(b.dateKey)));
+}
+
+/** Meses entre publish (YYYY-MM-DD) e dateKey (YYYY-MM) */
+function mesesAposPublicacao(publishIso, dateKey) {
+  if (!publishIso || !dateKey || publishIso.length < 7 || dateKey.length < 7) return null;
+  const py = parseInt(publishIso.slice(0, 4), 10);
+  const pm = parseInt(publishIso.slice(5, 7), 10);
+  const dy = parseInt(dateKey.slice(0, 4), 10);
+  const dm = parseInt(dateKey.slice(5, 7), 10);
+  if (![py, pm, dy, dm].every(Number.isFinite)) return null;
+  return (dy - py) * 12 + (dm - pm);
+}
+
+async function decodeCsvResponse(resp) {
+  const buf = await resp.arrayBuffer();
+  let text = new TextDecoder('utf-8').decode(buf);
+  if ((text.match(/\uFFFD/g) || []).length > 5) {
+    try { text = new TextDecoder('windows-1252').decode(buf); } catch (e) {}
+  }
+  return text;
+}
+
 async function loadEvergreenData() {
   evergreenLoadError = null;
   evergreenLoaded = false;
   allEvergreenData = [];
   filteredEvergreen = [];
+  allEvergreenMonthly = [];
+  evergreenMonthlyById = new Map();
   renderEvergreenDashboard();
   try {
-    const csvUrl = 'evergreen.csv?v=' + Date.now();
-    const resp = await fetch(csvUrl, { cache: 'no-store' });
-    if (!resp.ok) throw new Error(`evergreen.csv HTTP ${resp.status}`);
-    const buf = await resp.arrayBuffer();
-    let text = new TextDecoder('utf-8').decode(buf);
-    // Fallback if mojibake-heavy: try windows-1252
-    if ((text.match(/\uFFFD/g) || []).length > 5) {
-      try { text = new TextDecoder('windows-1252').decode(buf); } catch (e) {}
-    }
-    allEvergreenData = parseEvergreenCSV(text);
+    const [respEg, respMo] = await Promise.all([
+      fetch('evergreen.csv?v=' + Date.now(), { cache: 'no-store' }),
+      fetch('views_mensais_evergreen.csv?v=' + Date.now(), { cache: 'no-store' }),
+    ]);
+    if (!respEg.ok) throw new Error(`evergreen.csv HTTP ${respEg.status}`);
+    if (!respMo.ok) throw new Error(`views_mensais_evergreen.csv HTTP ${respMo.status}`);
+    const [textEg, textMo] = await Promise.all([decodeCsvResponse(respEg), decodeCsvResponse(respMo)]);
+    allEvergreenData = parseEvergreenCSV(textEg);
     if (!allEvergreenData.length) throw new Error('evergreen.csv vazio ou mal formatado');
+    allEvergreenMonthly = parseEvergreenMonthlyCSV(textMo);
+    buildEvergreenMonthlyIndex();
+    // Garante cores de categoria evergreen no mapa global
+    const egCats = allEvergreenData.map(r => r.categoria);
+    const merged = buildCatColorMap([...(allData || []), ...allEvergreenData.map(r => ({ categoria: r.categoria }))]);
+    CAT_COLORS = { ...CAT_COLORS, ...merged };
+    egCats.forEach(c => { if (!CAT_COLORS[c]) CAT_COLORS[c] = getCategoryColor(c); });
     evergreenLoaded = true;
     evergreenLoadError = null;
     applyEvergreenFilters();
@@ -5351,8 +5581,10 @@ async function loadEvergreenData() {
     evergreenLoadError = err;
     allEvergreenData = [];
     filteredEvergreen = [];
+    allEvergreenMonthly = [];
+    evergreenMonthlyById = new Map();
     renderEvergreenDashboard();
-    console.error('Erro ao carregar evergreen.csv:', err);
+    console.error('Erro ao carregar evergreen:', err);
   }
 }
 
@@ -5377,12 +5609,10 @@ function applyEvergreenFilters() {
     filteredEvergreen = [];
     return;
   }
-  // Evergreen = long-form; shorts-only tipo → empty
   if (baseVelhoTipo === 'shorts') {
     filteredEvergreen = [];
     return;
   }
-  const useVelhoDates = false; // Evergreens uses main date slot (like Base)
   const dateStart = mainDateStart || '';
   const dateEnd = mainDateEnd || '';
   filteredEvergreen = allEvergreenData.filter(r => {
@@ -5396,11 +5626,60 @@ function applyEvergreenFilters() {
     if (!titleAllSelected && selectedTitles.size > 0 && !selectedTitles.has(r.title)) return false;
     if (!statusAllSelected && selectedStatuses.size > 0) {
       const joined = findAllDataByTitle(r.title);
-      if (!joined) return false; // no status match → exclude when status restricted
+      if (!joined) return false;
       if (!selectedStatuses.has(getFeedbackStatus(joined))) return false;
     }
     return Number.isFinite(r.medianViews) && Number.isFinite(r.cv);
   });
+}
+
+/** Linhas mensais dos vídeos filtrados (join por Video ID, fallback título) */
+function getFilteredEvergreenMonthly() {
+  if (!filteredEvergreen.length || !allEvergreenMonthly.length) return [];
+  const ids = new Set(filteredEvergreen.map(r => r.videoId).filter(Boolean));
+  const titles = new Set(filteredEvergreen.map(r => normalizeTitleKey(r.title)));
+  return allEvergreenMonthly.filter(m =>
+    (m.videoId && ids.has(m.videoId)) || titles.has(normalizeTitleKey(m.title))
+  );
+}
+
+function evergreenEligibleRows(minMeses = 3) {
+  return filteredEvergreen.filter(r =>
+    Number.isFinite(r.mesesAtivos) && r.mesesAtivos >= minMeses &&
+    Number.isFinite(r.medianViews) && Number.isFinite(r.cv)
+  );
+}
+
+function setEvergreenCatalogMode(mode) {
+  evergreenCatalogMode = mode === 'pct' ? 'pct' : 'abs';
+  const abs = document.getElementById('btnEgCatalogAbs');
+  const pct = document.getElementById('btnEgCatalogPct');
+  if (abs) abs.classList.toggle('active', evergreenCatalogMode === 'abs');
+  if (pct) pct.classList.toggle('active', evergreenCatalogMode === 'pct');
+  try { renderEvergreenCatalog(); } catch (e) { console.error('renderEvergreenCatalog:', e.message); }
+}
+
+function setEvergreenTrendFilter(f) {
+  evergreenTrendFilter = f === 'up' || f === 'down' ? f : 'all';
+  ['All', 'Up', 'Down'].forEach(k => {
+    const el = document.getElementById('btnEgTrend' + k);
+    if (!el) return;
+    const map = { All: 'all', Up: 'up', Down: 'down' };
+    el.classList.toggle('active', evergreenTrendFilter === map[k]);
+  });
+  try { renderEvergreenTrendTable(); } catch (e) { console.error('renderEvergreenTrendTable:', e.message); }
+}
+
+function sortEvergreenEff(col) {
+  if (evergreenEffSort.col === col) evergreenEffSort.dir = evergreenEffSort.dir === 'desc' ? 'asc' : 'desc';
+  else evergreenEffSort = { col, dir: col === 'categoria' ? 'asc' : 'desc' };
+  renderEvergreenEffTable();
+}
+
+function sortEvergreenTrend(col) {
+  if (evergreenTrendSort.col === col) evergreenTrendSort.dir = evergreenTrendSort.dir === 'desc' ? 'asc' : 'desc';
+  else evergreenTrendSort = { col, dir: col === 'title' || col === 'categoria' || col === 'status' ? 'asc' : 'desc' };
+  renderEvergreenTrendTable();
 }
 
 function renderEvergreenDashboard() {
@@ -5416,7 +5695,7 @@ function renderEvergreenDashboard() {
     statusEl.hidden = false;
     dashEl.hidden = true;
     statusEl.innerHTML = evergreenLoadError
-      ? `<h2>Evergreens</h2><p>Erro ao carregar evergreen.csv: ${String(evergreenLoadError.message || evergreenLoadError)}</p>`
+      ? `<h2>Evergreens</h2><p>Erro ao carregar dados Evergreen: ${String(evergreenLoadError.message || evergreenLoadError)}</p>`
       : `<h2>Evergreens</h2><p>Carregando dados Evergreen...</p>`;
     return;
   }
@@ -5425,6 +5704,9 @@ function renderEvergreenDashboard() {
   applyEvergreenFilters();
   try { renderEvergreenScatter(); } catch (e) { console.error('renderEvergreenScatter:', e.message); }
   try { renderEvergreenTop10(); } catch (e) { console.error('renderEvergreenTop10:', e.message); }
+  try { renderEvergreenCatalog(); } catch (e) { console.error('renderEvergreenCatalog:', e.message); }
+  try { renderEvergreenEffTable(); } catch (e) { console.error('renderEvergreenEffTable:', e.message); }
+  try { renderEvergreenTrendTable(); } catch (e) { console.error('renderEvergreenTrendTable:', e.message); }
 }
 
 function renderEvergreenScatter() {
@@ -5449,7 +5731,6 @@ function renderEvergreenScatter() {
     _median: r.medianViews,
     _cv: r.cv,
   }));
-  // Label a few "stars": high median, relatively low CV
   const labelCandidates = [...rows]
     .filter(r => Number.isFinite(r.medianViews) && Number.isFinite(r.cv) && r.cv > 0)
     .sort((a, b) => (b.medianViews / Math.max(0.15, b.cv)) - (a.medianViews / Math.max(0.15, a.cv)))
@@ -5483,8 +5764,8 @@ function renderEvergreenScatter() {
       datasets: [{
         label: 'Evergreens',
         data: points,
-        backgroundColor: rows.map(r => ((CAT_COLORS[r.categoria] || accent) + '99')),
-        borderColor: rows.map(r => (CAT_COLORS[r.categoria] || accent)),
+        backgroundColor: rows.map(r => getCategoryColor(r.categoria) + '99'),
+        borderColor: rows.map(r => getCategoryColor(r.categoria)),
         borderWidth: 1,
       }]
     },
@@ -5502,7 +5783,8 @@ function renderEvergreenScatter() {
               const p = ctx.raw;
               return [
                 ` ${p._title}`,
-                ` Mediana: ${fmtNum(Math.round(p._median))} · CV: ${Number(p._cv).toFixed(2)} · Meses: ${p._meses ?? '—'}`,
+                ` Mediana: ${fmtNum(Math.round(p._median))} · CV: ${fmtDec(p._cv)} · Meses: ${p._meses ?? '—'}`,
+                ` Categoria: ${p._cat || '—'}`,
               ];
             }
           }
@@ -5535,7 +5817,7 @@ function renderEvergreenScatter() {
         },
         y: {
           title: { display: true, text: 'Instabilidade (CV)', color: ct.tick, font: { size: 11 } },
-          ticks: { font: { size: 9 }, color: ct.tick },
+          ticks: { font: { size: 9 }, color: ct.tick, callback: v => fmtDec(v) },
           grid: { color: ct.grid },
           suggestedMin: 0,
         }
@@ -5561,16 +5843,15 @@ function renderEvergreenTop10() {
     chartInstances['chartEvergreenTop10'].destroy();
     delete chartInstances['chartEvergreenTop10'];
   }
+  // Chart.js indexAxis:'y' — primeiro item no TOPO → ordem decrescente sem reverse
   const top = [...filteredEvergreen]
     .filter(r => Number.isFinite(r.medianViews))
     .sort((a, b) => b.medianViews - a.medianViews)
-    .slice(0, 10)
-    .reverse(); // Chart.js horizontal: first at bottom
+    .slice(0, 10);
   const ct = getChartTheme();
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00A8C4';
   const labels = top.map(r => truncateTitle(r.title, 36));
   const values = top.map(r => r.medianViews);
-  const colors = top.map(r => (CAT_COLORS[r.categoria] || accent) + 'cc');
+  const colors = top.map(r => getCategoryColor(r.categoria) + 'cc');
 
   chartInstances['chartEvergreenTop10'] = new Chart(el, {
     type: 'bar',
@@ -5580,7 +5861,7 @@ function renderEvergreenTop10() {
         label: 'Median Views',
         data: values,
         backgroundColor: colors,
-        borderColor: colors.map(c => c.replace(/cc$/i, 'ff')),
+        borderColor: colors.map(c => String(c).replace(/cc$/i, '')),
         borderWidth: 1,
         borderRadius: 4,
       }]
@@ -5609,6 +5890,7 @@ function renderEvergreenTop10() {
         y: {
           ticks: { font: { size: 10 }, color: ct.tick },
           grid: { display: false },
+          reverse: false,
         }
       }
     },
@@ -5633,6 +5915,324 @@ function renderEvergreenTop10() {
     }]
   });
 }
+
+function renderEvergreenCatalog() {
+  const el = document.getElementById('chartEvergreenCatalog');
+  if (!el) return;
+  if (chartInstances['chartEvergreenCatalog']) {
+    chartInstances['chartEvergreenCatalog'].destroy();
+    delete chartInstances['chartEvergreenCatalog'];
+  }
+  const monthly = getFilteredEvergreenMonthly();
+  const byMonth = new Map(); // dateKey → { cat, hyp }
+  monthly.forEach(m => {
+    const map = mesesAposPublicacao(m.dataPublicacao, m.dateKey);
+    if (map == null) return;
+    if (!byMonth.has(m.dateKey)) byMonth.set(m.dateKey, { cat: 0, hyp: 0 });
+    const b = byMonth.get(m.dateKey);
+    if (map >= 3) b.cat += m.views;
+    else b.hyp += m.views;
+  });
+  const labels = [...byMonth.keys()].sort();
+  const catVals = labels.map(k => byMonth.get(k).cat);
+  const hypVals = labels.map(k => byMonth.get(k).hyp);
+  const totals = labels.map((_, i) => catVals[i] + hypVals[i]);
+  const isPct = evergreenCatalogMode === 'pct';
+  const catData = isPct ? catVals.map((v, i) => totals[i] ? (v / totals[i]) * 100 : 0) : catVals;
+  const hypData = isPct ? hypVals.map((v, i) => totals[i] ? (v / totals[i]) * 100 : 0) : hypVals;
+
+  const ct = getChartTheme();
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00A8C4';
+  const secondary = colorMixSafe('#64748b', 0.55);
+
+  const fmtMonth = k => {
+    const [y, m] = k.split('-');
+    const nomes = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const mi = parseInt(m, 10) - 1;
+    return `${nomes[mi] || m}/${String(y).slice(2)}`;
+  };
+
+  chartInstances['chartEvergreenCatalog'] = new Chart(el, {
+    type: 'line',
+    data: {
+      labels: labels.map(fmtMonth),
+      datasets: [
+        {
+          label: 'Catálogo (Evergreen)',
+          data: catData,
+          fill: true,
+          stack: 'eg',
+          borderColor: accent,
+          backgroundColor: colorMixSafe(accent, 0.45),
+          borderWidth: 1.5,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0.25,
+        },
+        {
+          label: 'Lançamentos (Hype)',
+          data: hypData,
+          fill: true,
+          stack: 'eg',
+          borderColor: '#94a3b8',
+          backgroundColor: secondary,
+          borderWidth: 1.5,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0.25,
+        },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      animation: { duration: 280 },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          align: 'end',
+          labels: { boxWidth: 10, boxHeight: 10, color: ct.tick, font: { size: 11 } },
+        },
+        tooltip: {
+          ...chartTooltipTheme(),
+          callbacks: {
+            title: ctx => {
+              const i = ctx[0]?.dataIndex;
+              return i == null ? '' : labels[i];
+            },
+            label: () => null,
+            footer: items => {
+              const i = items[0]?.dataIndex;
+              if (i == null) return '';
+              const total = totals[i];
+              const cat = catVals[i];
+              const hyp = hypVals[i];
+              const pctCat = total ? cat / total : 0;
+              return [
+                ` Total: ${fmtNum(Math.round(total))}`,
+                ` Catálogo: ${fmtNum(Math.round(cat))}`,
+                ` Lançamentos: ${fmtNum(Math.round(hyp))}`,
+                ` % Catálogo: ${fmtPctBR(pctCat)}`,
+              ];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          stacked: true,
+          ticks: { font: { size: 9 }, color: ct.tick, maxRotation: 0, autoSkip: true, maxTicksLimit: 14 },
+          grid: { color: ct.grid },
+        },
+        y: {
+          stacked: true,
+          min: 0,
+          max: isPct ? 100 : undefined,
+          ticks: {
+            font: { size: 9 },
+            color: ct.tick,
+            callback: v => isPct ? `${fmtDec(v, 0)}%` : fmtNum(v),
+          },
+          grid: { color: ct.grid },
+          title: {
+            display: true,
+            text: isPct ? '% Participação' : 'Views',
+            color: ct.tick,
+            font: { size: 11 },
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderEvergreenEffTable() {
+  const tbody = document.getElementById('egEffTableBody');
+  if (!tbody) return;
+  const eligible = evergreenEligibleRows(3);
+  const monthly = getFilteredEvergreenMonthly();
+  const channelMedian = (() => {
+    const vals = eligible.map(r => r.medianViews).filter(Number.isFinite).sort((a, b) => a - b);
+    if (!vals.length) return null;
+    const mid = Math.floor(vals.length / 2);
+    return vals.length % 2 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+  })();
+
+  const byCat = new Map();
+  eligible.forEach(r => {
+    const cat = r.categoria || '(Sem categoria)';
+    if (!byCat.has(cat)) byCat.set(cat, []);
+    byCat.get(cat).push(r);
+  });
+
+  // Views pós-hype / total por categoria (todos os vídeos filtrados da cat, via mensal)
+  const viewAgg = new Map(); // cat → { post, total }
+  monthly.forEach(m => {
+    const cat = m.categoria || '(Sem categoria)';
+    if (!viewAgg.has(cat)) viewAgg.set(cat, { post: 0, total: 0 });
+    const a = viewAgg.get(cat);
+    a.total += m.views;
+    const map = mesesAposPublicacao(m.dataPublicacao, m.dateKey);
+    if (map != null && map >= 3) a.post += m.views;
+  });
+
+  const rows = [...byCat.entries()].map(([cat, vids]) => {
+    const medians = vids.map(v => v.medianViews).filter(Number.isFinite).sort((a, b) => a - b);
+    const mid = Math.floor(medians.length / 2);
+    const medianPost = medians.length
+      ? (medians.length % 2 ? medians[mid] : (medians[mid - 1] + medians[mid]) / 2)
+      : null;
+    const cvs = vids.map(v => v.cv).filter(Number.isFinite);
+    const cvMean = cvs.length ? cvs.reduce((s, x) => s + x, 0) / cvs.length : null;
+    const agg = viewAgg.get(cat) || { post: 0, total: 0 };
+    const pctPost = agg.total > 0 ? agg.post / agg.total : null;
+    const hits = vids.filter(v =>
+      Number.isFinite(v.cv) && v.cv < 0.8 &&
+      Number.isFinite(v.medianViews) && channelMedian != null && v.medianViews >= channelMedian
+    ).length;
+    const hitRate = vids.length ? hits / vids.length : null;
+    return { categoria: cat, videos: vids.length, medianPost, cvMean, pctPost, hitRate };
+  });
+
+  const { col, dir } = evergreenEffSort;
+  const mul = dir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    const va = a[col], vb = b[col];
+    if (typeof va === 'string' || typeof vb === 'string') {
+      return mul * String(va || '').localeCompare(String(vb || ''), 'pt-BR');
+    }
+    const na = Number.isFinite(va) ? va : -Infinity;
+    const nb = Number.isFinite(vb) ? vb : -Infinity;
+    return mul * (na - nb);
+  });
+
+  document.querySelectorAll('#egEffTable th.sortable').forEach(th => {
+    const c = th.getAttribute('data-egcol');
+    th.textContent = th.textContent.replace(/\s*[↑↓]$/, '');
+    if (c === col) th.textContent += dir === 'asc' ? ' ↑' : ' ↓';
+  });
+
+  const cvColor = cv => {
+    if (!Number.isFinite(cv)) return '#94a3b8';
+    if (cv < 0.6) return '#22c55e';
+    if (cv <= 1.0) return '#eab308';
+    return '#ef4444';
+  };
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="padding:16px;color:var(--gray-500);text-align:center;">Nenhuma categoria elegível com os filtros atuais.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    const color = getCategoryColor(r.categoria);
+    return `<tr>
+      <td style="padding:8px 10px;"><span class="eg-cat-swatch" style="background:${color}"></span>${escHtml(r.categoria)}</td>
+      <td style="padding:8px 10px;text-align:right;">${fmtNum(r.videos)}</td>
+      <td style="padding:8px 10px;text-align:right;">${Number.isFinite(r.medianPost) ? fmtNum(Math.round(r.medianPost)) : '—'}</td>
+      <td style="padding:8px 10px;text-align:right;"><span class="eg-cv-dot" style="background:${cvColor(r.cvMean)}"></span>${fmtDec(r.cvMean)}</td>
+      <td style="padding:8px 10px;text-align:right;">${fmtPctBR(r.pctPost)}</td>
+      <td style="padding:8px 10px;text-align:right;">${fmtPctBR(r.hitRate)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function classifyEvergreenTrend(indice) {
+  if (!Number.isFinite(indice)) return { key: 'stable', label: 'Estável', action: '', cls: 'eg-badge-stable' };
+  if (indice >= 1.3) return { key: 'up', label: 'Em Ascensão', action: 'Potencial Parte 2 / Card', cls: 'eg-badge-up' };
+  if (indice <= 0.7) return { key: 'down', label: 'Em Queda', action: 'Testar Nova Thumb/Título', cls: 'eg-badge-down' };
+  return { key: 'stable', label: 'Estável', action: '', cls: 'eg-badge-stable' };
+}
+
+function renderEvergreenTrendTable() {
+  const tbody = document.getElementById('egTrendTableBody');
+  if (!tbody) return;
+  const candidates = filteredEvergreen.filter(r =>
+    Number.isFinite(r.mesesAtivos) && r.mesesAtivos >= 6 &&
+    Number.isFinite(r.medianViews) && r.medianViews >= 500
+  );
+
+  const rows = candidates.map(r => {
+    let months = (r.videoId && evergreenMonthlyById.get(r.videoId)) || null;
+    if (!months || !months.length) {
+      const key = normalizeTitleKey(r.title);
+      months = allEvergreenMonthly
+        .filter(m => normalizeTitleKey(m.title) === key)
+        .map(m => ({ dateKey: m.dateKey, views: m.views }))
+        .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+    }
+    const last3 = (months || []).slice(-3);
+    const avg3 = last3.length
+      ? last3.reduce((s, x) => s + x.views, 0) / last3.length
+      : null;
+    const indice = (Number.isFinite(avg3) && r.medianViews > 0) ? avg3 / r.medianViews : null;
+    const variation = Number.isFinite(indice) ? indice - 1 : null;
+    const status = classifyEvergreenTrend(indice);
+    return {
+      title: r.title,
+      categoria: r.categoria,
+      median: r.medianViews,
+      avg3,
+      indice,
+      variation,
+      absDev: Number.isFinite(variation) ? Math.abs(variation) : -1,
+      statusKey: status.key,
+      statusLabel: status.label,
+      action: status.action,
+      statusCls: status.cls,
+    };
+  }).filter(r => Number.isFinite(r.avg3));
+
+  let shown = rows;
+  if (evergreenTrendFilter === 'up') shown = rows.filter(r => r.statusKey === 'up');
+  else if (evergreenTrendFilter === 'down') shown = rows.filter(r => r.statusKey === 'down');
+
+  const { col, dir } = evergreenTrendSort;
+  const mul = dir === 'asc' ? 1 : -1;
+  shown.sort((a, b) => {
+    let va = a[col], vb = b[col];
+    if (col === 'status') { va = a.statusLabel; vb = b.statusLabel; }
+    if (typeof va === 'string' || typeof vb === 'string') {
+      return mul * String(va || '').localeCompare(String(vb || ''), 'pt-BR');
+    }
+    const na = Number.isFinite(va) ? va : -Infinity;
+    const nb = Number.isFinite(vb) ? vb : -Infinity;
+    return mul * (na - nb);
+  });
+
+  document.querySelectorAll('#egTrendTable th.sortable').forEach(th => {
+    const c = th.getAttribute('data-egtcol');
+    th.textContent = th.textContent.replace(/\s*[↑↓]$/, '');
+    if (c === col) th.textContent += dir === 'asc' ? ' ↑' : ' ↓';
+  });
+
+  if (!shown.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="padding:16px;color:var(--gray-500);text-align:center;">Nenhum vídeo elegível com os filtros atuais.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = shown.map(r => {
+    const varCls = !Number.isFinite(r.variation) ? 'eg-var-flat'
+      : r.variation > 0.02 ? 'eg-var-up'
+      : r.variation < -0.02 ? 'eg-var-down' : 'eg-var-flat';
+    const varTxt = Number.isFinite(r.variation)
+      ? ((r.variation >= 0 ? '+' : '') + fmtPctBR(r.variation))
+      : '—';
+    const color = getCategoryColor(r.categoria);
+    const actionHtml = r.action ? `<div class="eg-action">${escHtml(r.action)}</div>` : '';
+    return `<tr>
+      <td style="padding:8px 10px;max-width:280px;" title="${escHtml(r.title)}">${escHtml(truncateTitle(r.title, 48))}</td>
+      <td style="padding:8px 10px;"><span class="eg-cat-swatch" style="background:${color}"></span>${escHtml(r.categoria)}</td>
+      <td style="padding:8px 10px;text-align:right;">${fmtNum(Math.round(r.median))}</td>
+      <td style="padding:8px 10px;text-align:right;">${fmtNum(Math.round(r.avg3))}</td>
+      <td style="padding:8px 10px;text-align:right;" class="${varCls}">${varTxt}</td>
+      <td style="padding:8px 10px;"><span class="eg-badge ${r.statusCls}">${escHtml(r.statusLabel)}</span>${actionHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
 
 function parseCSVText(text) {
   const lines = text.split(/\r?\n/);
@@ -6317,7 +6917,7 @@ function buildViewsBins(rows, binSize, maxBins) {
 }
 
 function renderHistograms() {
-  const { bins, labels } = buildViewsBins(filteredData, 20000, 10);
+  const { bins, labels } = buildViewsBins(filteredData, 20000, 5);
   destroyChart('chartHistViews');
   const el = document.getElementById('chartHistViews');
   const accent = (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00F0FF');
@@ -7550,9 +8150,33 @@ const NAMED_CAT_COLORS = {
   'EXPLICANDO':             '#2563EB',
   'COMO JOGA':              '#10B981',
   'UNIVERSO':               '#EC4899',
+  'ME MOSTRA ESSE GOL':     '#cce2e4',
   'Todas':                  '#38BDF8',
   '(Sem categoria)':        '#94A3B8',
 };
+
+function normalizeCatKey(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toUpperCase();
+}
+
+/** Cor de categoria com fallback por nome (acentos/case) — Evergreens e resto do app */
+function getCategoryColor(cat) {
+  const label = cat || '(Sem categoria)';
+  if (CAT_COLORS[label]) return CAT_COLORS[label];
+  if (NAMED_CAT_COLORS[label]) return NAMED_CAT_COLORS[label];
+  const n = normalizeCatKey(label);
+  for (const [k, v] of Object.entries(NAMED_CAT_COLORS)) {
+    if (normalizeCatKey(k) === n) return v;
+  }
+  for (const [k, v] of Object.entries(CAT_COLORS || {})) {
+    if (normalizeCatKey(k) === n) return v;
+  }
+  return '#94A3B8';
+}
 
 // Build map: named colors always available; unknown cats get fallback
 function buildCatColorMap(data) {
@@ -7695,8 +8319,8 @@ function renderCharts() {
 
 const DASH_VIDEOS_CHUNK = 120;
 const dashVideosState = {
-  longform: { listId: 'dashVideosList',  countId: 'dashVideosCount',  noun: 'vídeos', rows: [], shown: 0, lastDate: null, observer: null },
-  shorts:   { listId: 'sDashVideosList', countId: 'sDashVideosCount', noun: 'Shorts', rows: [], shown: 0, lastDate: null, observer: null },
+  longform: { listId: 'dashVideosList',  countId: 'dashVideosCount',  noun: 'vídeos', rows: [], shown: 0, observer: null },
+  shorts:   { listId: 'sDashVideosList', countId: 'sDashVideosCount', noun: 'Shorts', rows: [], shown: 0, observer: null },
 };
 
 function getYouTubeId(r) {
@@ -7710,10 +8334,10 @@ function escHtml(s) {
 }
 
 function fmtDashVideoDate(iso) {
-  if (!iso) return 'Sem data';
+  if (!iso) return '—';
   const [y, m, d] = String(iso).split('-').map(Number);
   if (!y || !m || !d) return iso;
-  return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
 }
 
 /** Lista completa do recorte filtrado (inclui período temporal); renderiza em blocos conforme o scroll. */
@@ -7726,7 +8350,6 @@ function renderDashVideos(format) {
   st.rows = [...(src || [])].sort((a, b) =>
     (b.dataPublicacao || '').localeCompare(a.dataPublicacao || '') || (b.views || 0) - (a.views || 0));
   st.shown = 0;
-  st.lastDate = null;
   if (st.observer) { st.observer.disconnect(); st.observer = null; }
   const countEl = document.getElementById(st.countId);
   if (countEl) countEl.textContent = `${st.rows.length.toLocaleString('pt-BR')} ${st.noun}`;
@@ -7757,11 +8380,6 @@ function appendDashVideosChunk(format) {
   const slice = st.rows.slice(st.shown, st.shown + DASH_VIDEOS_CHUNK);
   let html = '';
   slice.forEach(r => {
-    const dateKey = r.dataPublicacao || '';
-    if (dateKey !== st.lastDate) {
-      html += `<div class="dv-date">${escHtml(fmtDashVideoDate(dateKey))}</div>`;
-      st.lastDate = dateKey;
-    }
     const id = getYouTubeId(r);
     const href = r.link || (id ? `https://www.youtube.com/watch?v=${id}` : '');
     const title = escHtml(r.title);
@@ -7775,10 +8393,7 @@ function appendDashVideosChunk(format) {
       <div class="dv-thumb">${thumb}</div>
       <div class="dv-body">
         <div class="dv-title">${title}</div>
-        <div class="dv-metrics">
-          <span class="dv-metric ${perf}"><b>${fmtNum(r.views)}</b> views</span>
-          <span class="dv-outlier ${perf}" title="Outlier">${fmtOutlier(r.outlier)}</span>
-        </div>
+        <div class="dv-metrics">views: <span class="dv-metric"><b>${fmtNum(r.views)}</b></span><span class="dv-sep">|</span>outlier: <span class="dv-metric ${perf}"><b>${fmtOutlier(r.outlier)}</b></span><span class="dv-sep">|</span>Data: <span class="dv-metric"><b>${escHtml(fmtDashVideoDate(r.dataPublicacao))}</b></span></div>
       </div>
     </${tag}>`;
   });
@@ -7999,10 +8614,8 @@ function renderScatter() {
   const ctx = document.getElementById('chartScatter');
   if (!ctx) return;
   destroyChart('chartScatter');
-  const legEl = document.getElementById('scatterLegend');
   const noteEl = document.getElementById('scatterMedianNote');
   if (!d.length) {
-    if (legEl) legEl.innerHTML = '';
     if (noteEl) noteEl.textContent = '';
     return;
   }
@@ -8051,10 +8664,6 @@ function renderScatter() {
     bl: `Rever pauta · ${pct.bl}`,
   };
 
-  if (legEl) legEl.innerHTML = Object.entries(catMap)
-    .sort(([, a], [, b]) => b.length - a.length)
-    .map(([cat]) => `<span><i class="dm-dot" style="background:${CAT_COLORS[cat] || '#64748b'};"></i>${escHtml(cat)}</span>`)
-    .join('');
   if (noteEl) noteEl.textContent = `Linhas = mediana LF 2026 · ${formatDuration(medDur)} · ${fmtNum(medImp)} impressões · tamanho = views`;
 
   chartInstances['chartScatter'] = new Chart(ctx, {
@@ -8185,15 +8794,18 @@ function classifyFeedbackRow(r) {
   return isFeedbackShortsMode() ? classifyVideoShorts(r) : classifyVideo(r);
 }
 
+/** Status selecionado no gráfico "% por status" ('' = todos). Filtra a tabela de feedbacks. */
+let feedbackStatusSel = '';
+
+/** Descarta a seleção se o status não existir no modo atual (LF ↔ Shorts). */
 function syncFeedbackStatusFilterOptions() {
-  const sel = document.getElementById('feedbackStatusFilter');
-  if (!sel) return;
-  const prev = sel.value;
   const opts = isFeedbackShortsMode() ? FEEDBACK_STATUS_SHORTS : FEEDBACK_STATUS_LF;
-  sel.innerHTML = '<option value="">Todos os diagnósticos</option>' +
-    opts.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
-  const valid = opts.some(o => o.value === prev);
-  sel.value = valid ? prev : '';
+  if (feedbackStatusSel && !opts.some(o => o.value === feedbackStatusSel)) feedbackStatusSel = '';
+}
+
+function setFeedbackStatusSel(status) {
+  feedbackStatusSel = status || '';
+  renderFeedbackTable();
 }
 
 function updateFeedbackSectionCopy() {
@@ -8247,7 +8859,8 @@ function renderFeedbackTable() {
 
   const shorts = isFeedbackShortsMode();
   const d = getFeedbackSourceRows();
-  const statusFilter = (document.getElementById('feedbackStatusFilter') || {}).value || '';
+  syncFeedbackStatusFilterOptions();
+  const statusFilter = feedbackStatusSel;
   const searchQ = ((document.getElementById('feedbackSearch') || {}).value || '').toLowerCase();
 
   if (!d.length) {
@@ -8356,8 +8969,6 @@ function setTempMode(mode) {
   if (tempMode !== mode) clearDashboardTemporalPeriod(true);
   tempMode = mode;
   syncTempModeButtons();
-  const badge = document.getElementById('comparisonBadge');
-  if (badge) badge.style.display = 'none';
   if (activeTab === 'dashboard') applyFilters();
   else renderTemporal();
 }
@@ -8561,37 +9172,6 @@ function renderCategoryMix(keys, grouped, labels) {
   });
   html += '</tbody></table>';
   container.innerHTML = html;
-}
-
-function showComparison(days) {
-  const today = new Date();
-  const cutA = new Date(today); cutA.setDate(cutA.getDate() - days);
-  const cutB = new Date(cutA); cutB.setDate(cutB.getDate() - days);
-  const fmt = d => d.toISOString().slice(0,10);
-
-  const periodA = filteredData.filter(r => r.dataPublicacao >= fmt(cutA) && r.dataPublicacao <= fmt(today));
-  const periodB = filteredData.filter(r => r.dataPublicacao >= fmt(cutB) && r.dataPublicacao < fmt(cutA));
-
-  if (!periodA.length || !periodB.length) {
-    document.getElementById('comparisonBadge').style.display = 'block';
-    document.getElementById('comparisonBadge').textContent = 'Dados insuficientes para comparação';
-    return;
-  }
-
-  const delta = (a, b) => b === 0 ? '—' : ((a-b)/b*100).toFixed(1) + '%';
-  const arrow = (a, b) => a >= b ? '▲' : '▼';
-  const col   = (a, b) => a >= b ? '#16a34a' : '#dc2626';
-
-  const mA = { views: median(periodA.map(r=>r.views)), ctr: mean(periodA.map(r=>r.ctr)), ret: mean(periodA.map(r=>r.avgViewedPct)) };
-  const mB = { views: median(periodB.map(r=>r.views)), ctr: mean(periodB.map(r=>r.ctr)), ret: mean(periodB.map(r=>r.avgViewedPct)) };
-
-  const badge = document.getElementById('comparisonBadge');
-  badge.style.display = 'block';
-  badge.innerHTML = `<strong>Últimos ${days}d vs ${days}d anteriores:</strong>
-    Views med. <span style="color:${col(mA.views,mB.views)}">${arrow(mA.views,mB.views)} ${delta(mA.views,mB.views)}</span> ·
-    CTR <span style="color:${col(mA.ctr,mB.ctr)}">${arrow(mA.ctr,mB.ctr)} ${delta(mA.ctr,mB.ctr)}</span> ·
-    Retenção <span style="color:${col(mA.ret,mB.ret)}">${arrow(mA.ret,mB.ret)} ${delta(mA.ret,mB.ret)}</span>
-    <span style="color:var(--gray-400);margin-left:8px;">(${periodA.length} vs ${periodB.length} vídeos)</span>`;
 }
 
 // ── FUNIL DE ENGAJAMENTO ─────────────────────────────────────────────────────
@@ -9189,7 +9769,7 @@ function renderShortsAll() {
 
 /** Distribuição de Views — Shorts: faixas de 20K; última = >300K. */
 function renderShortsHistograms() {
-  const { bins, labels } = buildViewsBins(filteredShorts, 20000, 15);
+  const { bins, labels } = buildViewsBins(filteredShorts, 20000, 5);
   destroyChart('chartHistViewsShorts');
   const el = document.getElementById('chartHistViewsShorts');
   if (el) chartInstances['chartHistViewsShorts'] = new Chart(el, buildHistConfig(labels, bins, 'Qtd Vídeos', SHORTS_THEME + 'bf'));
@@ -9489,7 +10069,10 @@ function renderFeedbackStatusChart() {
   const total = rows.length;
   const pcts = order.map(s => total ? (counts[s] || 0) / total * 100 : 0);
   const maxPct = Math.max(...pcts, 0);
-  const active = (document.getElementById('feedbackStatusFilter') || {}).value || '';
+  syncFeedbackStatusFilterOptions();
+  const active = feedbackStatusSel;
+  const clearBtn = document.getElementById('feedbackStatusClear');
+  if (clearBtn) clearBtn.hidden = !active;
   const sub = document.getElementById('feedbackStatusChartSub');
   if (sub) sub.textContent = total
     ? `${total} ${shorts ? 'Shorts' : 'vídeos'} no filtro atual · clique numa barra para filtrar a tabela`
@@ -9513,10 +10096,7 @@ function renderFeedbackStatusChart() {
 }
 
 function toggleFeedbackStatusFromChart(status) {
-  const sel = document.getElementById('feedbackStatusFilter');
-  if (!sel) return;
-  sel.value = sel.value === status ? '' : status;
-  renderFeedbackTable();
+  setFeedbackStatusSel(feedbackStatusSel === status ? '' : status);
 }
 
 // ── TEMPORAL METRIC SELECTOR ──────────────────────────────────────────────────
@@ -9580,10 +10160,8 @@ function renderShortsScatter() {
   const el = document.getElementById('chartSScatter');
   if (!el) return;
   destroyChart('chartSScatter');
-  const legendEl = document.getElementById('sSScatterLegend');
   const noteEl = document.getElementById('sScatterMedianNote');
   if (!d.length) {
-    if (legendEl) legendEl.innerHTML = '';
     if (noteEl) noteEl.textContent = '';
     return;
   }
@@ -9651,9 +10229,6 @@ function renderShortsScatter() {
     }
   });
 
-  if (legendEl) {
-    legendEl.innerHTML = `<span><i class="dm-dot" style="background:${SHORTS_THEME};"></i>Shorts (${points.length})</span>`;
-  }
   if (noteEl) {
     noteEl.textContent = `Linhas = mediana Shorts 2026 · ${formatDuration(Math.round(medDur))} · Gancho ${medGPct.toFixed(1)}% · tamanho = views`;
   }
