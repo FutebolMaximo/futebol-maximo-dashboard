@@ -184,3 +184,37 @@ To https://github.com/FutebolMaximo/futebol-maximo-dashboard
  2 files changed, 8189 insertions(+), 8063 deletions(-)
 To https://github.com/FutebolMaximo/futebol-maximo-dashboard
    f098b7a..bcd3d8e  main -> main
+[main 5243b80] Atualizacao automatica das bases pelo KNIME - Thu 12/10/2026  5:45:48.36
+ 2 files changed, 8827 insertions(+), 8376 deletions(-)
+To https://github.com/FutebolMaximo/futebol-maximo-dashboard
+   102be04..5243b80  main -> main
+[main 85db83c] Atualizacao automatica das bases pelo KNIME - Mon 12/14/2026  5:45:54.03
+ 2 files changed, 10188 insertions(+), 8956 deletions(-)
+To https://github.com/FutebolMaximo/futebol-maximo-dashboard
+   5243b80..85db83c  main -> main
+[main 9da042e] Atualizacao automatica das bases pelo KNIME - Tue 12/15/2026  5:45:52.17
+ 2 files changed, 417 insertions(+), 278 deletions(-)
+fatal: User cancelled dialog.
+bash: line 1: /dev/tty: No such device or address
+error: failed to execute prompt script (exit code 1)
+fatal: could not read Username for 'https://github.com': No such file or directory
+[main a29f225] Atualizacao automatica das bases pelo KNIME - Tue 12/15/2026  6:12:27.82
+ 2 files changed, 9316 insertions(+), 9315 deletions(-)
+^COn branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   index.html
+	modified:   log-git.txt
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	ANALISE EVERGREENS 2026.xlsx
+	evergreen.csv
+
+no changes added to commit (use "git add" and/or "git commit -a")
+To https://github.com/FutebolMaximo/futebol-maximo-dashboard
+   85db83c..a29f225  main -> main

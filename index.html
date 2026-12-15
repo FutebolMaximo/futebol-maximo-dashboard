@@ -419,6 +419,20 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 1px var(--accent);
   }
+  .fp-chip.cat-filled {
+    border-color: rgba(255,255,255,.22);
+  }
+  .fp-chip.cat-filled:hover {
+    filter: brightness(1.06);
+    border-color: rgba(255,255,255,.4);
+  }
+  .fp-chip.cat-filled.selected {
+    box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px rgba(15,23,42,.55);
+    border-color: rgba(255,255,255,.85);
+  }
+  [data-theme="dark"] .fp-chip.cat-filled.selected {
+    box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px rgba(255,255,255,.55);
+  }
   .fp-chip.disabled {
     opacity: 0.38;
     cursor: not-allowed;
@@ -441,13 +455,108 @@
     justify-content: center;
     flex-shrink: 0;
   }
+  .fp-chip.cat-filled .fp-chip-check {
+    border-color: currentColor;
+    opacity: .85;
+  }
   .fp-chip.selected .fp-chip-check {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-ink);
   }
+  .fp-chip.cat-filled.selected .fp-chip-check {
+    background: currentColor;
+    border-color: currentColor;
+    color: inherit;
+    filter: invert(1);
+  }
   .fp-chip.selected .fp-chip-check svg { display: block; }
   .fp-chip-check svg { display: none; width: 8px; height: 8px; }
+  .fp-status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fp-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--surface-border);
+    background: var(--input-bg);
+    color: var(--gray-800);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: border-color .15s, box-shadow .15s, opacity .15s, background .15s;
+  }
+  .fp-status-pill .fp-status-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .fp-status-pill.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .fp-status-pill:disabled,
+  .fp-status-pill.is-hidden {
+    display: none;
+  }
+  .dash-period-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .dash-period-badge.visible { display: inline-flex; }
+  .dash-period-badge button {
+    border: none; background: transparent; color: inherit;
+    cursor: pointer; font-size: 13px; line-height: 1; padding: 0 2px;
+    opacity: .8;
+  }
+  .dash-period-badge button:hover { opacity: 1; }
+  .velho-sort-dir {
+    display: inline-flex; align-items: center; gap: 2px;
+    margin-left: 4px;
+  }
+  .velho-sort-dir button {
+    width: 28px; height: 32px; padding: 0;
+    border: 1px solid var(--input-border); border-radius: 6px;
+    background: var(--input-bg); color: var(--gray-600);
+    font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1;
+  }
+  .velho-sort-dir button.active {
+    border-color: var(--accent); color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  /* Evergreens */
+  #evergreenDashboard {
+    --evergreen-accent: var(--accent);
+  }
+  #evergreenDashboard .section-divider {
+    background: var(--accent);
+  }
+  .evergreen-status-box {
+    padding: 28px 8px;
+    text-align: center;
+    color: var(--gray-600);
+  }
+  .evergreen-charts-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 960px) {
+    .evergreen-charts-grid { grid-template-columns: 1fr; }
+  }
   .fp-date-summary {
     width: 100%;
     display: flex;
@@ -1835,6 +1944,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/></svg>
         Base de Dados
       </button>
+      <button class="tab-btn" id="tabBtnEvergreens" onclick="switchTab('evergreens')" style="display:none;">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Evergreens
+      </button>
       <button class="tab-btn" id="tabBtnFantasy" onclick="switchTab('fantasy')" style="display:none;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
         Fantasy
@@ -1933,6 +2046,11 @@
         <button type="button" class="fp-toggle-btn" id="btnFantasyTipoLive" onclick="setFantasyFormatFilter('live')">Live</button>
         <button type="button" class="fp-toggle-btn" id="btnFantasyTipoBio" onclick="setFantasyFormatFilter('bio')">BIO</button>
       </div>
+    </div>
+
+    <div class="fp-section" id="statusFilterSection">
+      <h4 class="fp-section-title">Status</h4>
+      <div class="fp-status-pills" id="statusPills" role="group" aria-label="Status diagnóstico"></div>
     </div>
 
     <div class="fp-section">
@@ -2122,9 +2240,13 @@
       <button id="btnComp30" class="toggle-btn" onclick="showComparison(30)" style="font-size:11px;">vs 30 dias ant.</button>
       <button id="btnComp90" class="toggle-btn" onclick="showComparison(90)" style="font-size:11px;">vs 90 dias ant.</button>
     </div>
+    <div id="dashPeriodBadge" class="dash-period-badge" aria-live="polite">
+      <span id="dashPeriodBadgeText">Período: —</span>
+      <button type="button" onclick="clearDashboardTemporalPeriod()" title="Limpar período" aria-label="Limpar período">×</button>
+    </div>
     <div id="comparisonBadge" style="display:none;padding:6px 12px;background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;font-size:12px;color:var(--blue-600);"></div>
   </div>
-  <div class="chart-card wide" style="margin-bottom:24px;">
+  <div class="chart-card wide" id="tempChartCard" style="margin-bottom:24px;">
     <div class="chart-title" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div style="display:flex;align-items:center;gap:8px;position:relative;">
         <button id="btnTempMetric" onclick="toggleTempMetricDD()" style="background:none;border:1px solid var(--gray-300);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--gray-700);cursor:pointer;display:flex;align-items:center;gap:4px;">
@@ -2500,8 +2622,12 @@
       <button id="btnSTempWeek" class="toggle-btn" onclick="setSTempMode('week')">Por Semana</button>
       <button id="btnSTempMonth" class="toggle-btn active" onclick="setSTempMode('month')">Por Mês</button>
     </div>
+    <div id="sDashPeriodBadge" class="dash-period-badge" aria-live="polite">
+      <span id="sDashPeriodBadgeText">Período: —</span>
+      <button type="button" onclick="clearDashboardTemporalPeriod()" title="Limpar período" aria-label="Limpar período">×</button>
+    </div>
   </div>
-  <div class="chart-card wide" style="margin-bottom:24px;">
+  <div class="chart-card wide" id="sTempChartCard" style="margin-bottom:24px;">
     <div class="chart-title" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div style="display:flex;align-items:center;gap:8px;position:relative;">
         <button id="btnSTempMetric" onclick="toggleSTempMetricDD()" style="background:none;border:1px solid var(--gray-300);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--gray-700);cursor:pointer;display:flex;align-items:center;gap:4px;">
@@ -2653,12 +2779,41 @@
           <option value="fantasyClicks">Fantasy Clicks</option>
           <option value="fantasyConversion">Fantasy Conversion</option>
         </select>
+        <span class="velho-sort-dir" role="group" aria-label="Direção da ordenação">
+          <button type="button" id="btnVelhoSortDesc" class="active" onclick="setVelhoSortDir('desc')" title="Decrescente">↓</button>
+          <button type="button" id="btnVelhoSortAsc" onclick="setVelhoSortDir('asc')" title="Crescente">↑</button>
+        </span>
       </label>
     </div>
   </div>
   <div id="velhoGrid" class="velho-grid"></div>
   <div id="velhoLoadMoreWrap" class="velho-loadmore-wrap" hidden>
     <button type="button" class="btn-primary" id="velhoLoadMoreBtn" onclick="loadMoreVelho()">Carregar mais</button>
+  </div>
+</div>
+
+<!-- EVERGREENS (Tab) -->
+<div class="main" id="panelEvergreens" style="display:none;">
+  <div class="evergreen-status-box" id="evergreenStatus" hidden>
+    <h2>Evergreens</h2>
+    <p>Carregando dados Evergreen...</p>
+  </div>
+  <div id="evergreenDashboard" hidden>
+    <div class="section-header" onclick="toggleSection(this)" data-collapsed="false">
+      <div class="section-divider"><span class="section-toggle">▼</span></div>
+      <h2>Evergreens · Estabilidade × Volume</h2>
+    </div>
+    <p class="section-desc">Bolhas: X = Visualizações Mensais (Mediana), Y = Instabilidade (CV), tamanho ∝ Meses Ativos. Linha tracejada em CV = 1,0. Barras: Top 10 por mediana.</p>
+    <div class="evergreen-charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Visualizações Mensais (Mediana) × Instabilidade (CV)</div>
+        <div class="chart-wrap" style="height:360px;"><canvas id="chartEvergreenScatter"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top 10 · Median Views</div>
+        <div class="chart-wrap" style="height:360px;"><canvas id="chartEvergreenTop10"></canvas></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2960,6 +3115,9 @@ function refreshChartsForTheme() {
     try { renderFantasyTemporal(); } catch(e) { console.error('renderFantasyTemporal theme:', e.message); }
     try { renderFantasyPerformance(); } catch(e) { console.error('renderFantasyPerformance theme:', e.message); }
   }
+  if (evergreenLoaded && !evergreenLoadError) {
+    try { renderEvergreenDashboard(); } catch(e) { console.error('renderEvergreenDashboard theme:', e.message); }
+  }
 }
 
 function setTheme(theme) {
@@ -3200,11 +3358,39 @@ let medianViews2026Shorts = null;
 // Fantasy — pipeline independente (não misturar com allData)
 // Feature flag: false = aba oculta + sem fetch de fantasy.csv (código preservado)
 const ENABLE_FANTASY_TAB = true;
+const ENABLE_EVERGREEN_TAB = true;
 
 let allFantasyData = [];
 let filteredFantasy = [];
 let fantasyLoadError = null;
 let fantasyLoaded = false;
+
+// Evergreens — CSV próprio (long-form evergreen)
+let allEvergreenData = [];
+let filteredEvergreen = [];
+let evergreenLoadError = null;
+let evergreenLoaded = false;
+
+// Dashboard temporal period filter (click on Evolução Temporal)
+let dashboardTemporalPeriodKey = null;   // week key (semana) or YYYY-MM
+let dashboardTemporalPeriodMode = null;  // 'week' | 'month' when key was set
+let _tempPeriodClickGuard = false;
+// Pre-period copies so the temporal chart keeps all buckets while KPIs filter
+let filteredLongNoPeriod = [];
+let filteredShortsNoPeriod = [];
+
+// Status filter (Feedbacks classification) — multi-select; not applied to Fantasy
+let statusAllSelected = true;
+let selectedStatuses = new Set();
+const STATUS_PILL_OPTIONS = [
+  { value: 'Escalar', label: 'Escalar', color: '#4ade80' },
+  { value: 'Chamativo', label: 'Chamativo', color: '#c084fc' },
+  { value: 'Reembalar', label: 'Reembalar', color: '#60a5fa' },
+  { value: 'Storytelling', label: 'Storytelling', color: '#fcd34d' },
+  { value: 'Não Escalar', label: 'Não Escalar', color: '#fca5a5' },
+];
+
+let velhoSortDir = 'desc'; // 'desc' (default) | 'asc'
 let fantasyBreakdownDimension = 'creator';
 let fantasyBreakdownChart = null;
 let fantasyTemporalMetric = 'clicks'; // 'clicks' | 'conversion'
@@ -3552,6 +3738,10 @@ function isFantasyTabEnabled() {
   return ENABLE_FANTASY_TAB === true;
 }
 
+function isEvergreenTabEnabled() {
+  return ENABLE_EVERGREEN_TAB === true;
+}
+
 function syncFantasyTabVisibility() {
   const btn = document.getElementById('tabBtnFantasy');
   if (btn) btn.style.display = isFantasyTabEnabled() ? '' : 'none';
@@ -3559,6 +3749,177 @@ function syncFantasyTabVisibility() {
     const panel = document.getElementById('panelFantasy');
     if (panel) panel.style.display = 'none';
   }
+}
+
+function syncEvergreenTabVisibility() {
+  const btn = document.getElementById('tabBtnEvergreens');
+  if (btn) btn.style.display = isEvergreenTabEnabled() ? '' : 'none';
+  if (!isEvergreenTabEnabled()) {
+    const panel = document.getElementById('panelEvergreens');
+    if (panel) panel.style.display = 'none';
+  }
+}
+
+/** Relative luminance → white or near-black text for filled chips. */
+function contrastTextForBg(hex) {
+  const raw = String(hex || '#64748b').replace('#', '').trim();
+  const full = raw.length === 3 ? raw.split('').map(c => c + c).join('') : raw.slice(0, 6);
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return '#0f172a';
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.55 ? '#0f172a' : '#ffffff';
+}
+
+function normalizeCreatorKey(c) {
+  return String(c || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\?/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function creatorsMatch(a, b) {
+  return normalizeCreatorKey(a) === normalizeCreatorKey(b);
+}
+
+function isShortsRow(r) {
+  return (r.tipo || '').toLowerCase().includes('short');
+}
+
+/** Feedbacks status for a video (LF vs Shorts rules by row tipo). */
+function getFeedbackStatus(r) {
+  if (!r) return 'Não Escalar';
+  const cls = isShortsRow(r) ? classifyVideoShorts(r) : classifyVideo(r);
+  return cls.status;
+}
+
+function isStatusShortsContext() {
+  if (activeTab === 'dashboard' || activeTab === 'feedbacks') return dashboardFormat === 'shorts';
+  if (activeTab === 'basedados' || activeTab === 'velho' || activeTab === 'evergreens') {
+    return baseVelhoTipo === 'shorts';
+  }
+  return false;
+}
+
+function renderStatusPills() {
+  const wrap = document.getElementById('statusPills');
+  if (!wrap) return;
+  const shortsCtx = isStatusShortsContext();
+  if (shortsCtx && selectedStatuses.has('Reembalar')) {
+    selectedStatuses.delete('Reembalar');
+    if (selectedStatuses.size === 0) statusAllSelected = true;
+  }
+  let html = `<button type="button" class="fp-status-pill${statusAllSelected ? ' active' : ''}" onclick="toggleAllStatuses()">Todos</button>`;
+  STATUS_PILL_OPTIONS.forEach(o => {
+    if (shortsCtx && o.value === 'Reembalar') return;
+    const selected = !statusAllSelected && selectedStatuses.has(o.value);
+    html += `<button type="button" class="fp-status-pill${selected ? ' active' : ''}" onclick="toggleStatusPill('${o.value.replace(/'/g, "\\'")}')">
+      <span class="fp-status-dot" style="background:${o.color};"></span>${o.label}
+    </button>`;
+  });
+  wrap.innerHTML = html;
+}
+
+function toggleAllStatuses() {
+  statusAllSelected = true;
+  selectedStatuses.clear();
+  renderStatusPills();
+  scheduleApplyFilters();
+}
+
+function toggleStatusPill(status) {
+  if (isStatusShortsContext() && status === 'Reembalar') return;
+  if (statusAllSelected) {
+    statusAllSelected = false;
+    selectedStatuses.clear();
+    selectedStatuses.add(status);
+  } else if (selectedStatuses.has(status)) {
+    selectedStatuses.delete(status);
+    if (selectedStatuses.size === 0) statusAllSelected = true;
+  } else {
+    selectedStatuses.add(status);
+    const visible = STATUS_PILL_OPTIONS
+      .filter(o => !(isStatusShortsContext() && o.value === 'Reembalar'))
+      .map(o => o.value);
+    if (visible.length && visible.every(v => selectedStatuses.has(v))) {
+      statusAllSelected = true;
+      selectedStatuses.clear();
+    }
+  }
+  renderStatusPills();
+  scheduleApplyFilters();
+}
+
+function syncStatusFilterVisibility() {
+  const sec = document.getElementById('statusFilterSection');
+  if (sec) sec.style.display = activeTab === 'fantasy' ? 'none' : '';
+  renderStatusPills();
+}
+
+function rowDashboardPeriodKey(r, mode) {
+  if (!r) return null;
+  if (mode === 'week') return r.semana || null;
+  return getPeriodKey(r.dataPublicacao, 'month');
+}
+
+function applyDashboardPeriodToRows(rows) {
+  if (activeTab !== 'dashboard' || !dashboardTemporalPeriodKey) return rows;
+  const mode = dashboardTemporalPeriodMode
+    || (dashboardFormat === 'shorts' ? tempModeShorts : tempMode);
+  return rows.filter(r => rowDashboardPeriodKey(r, mode) === dashboardTemporalPeriodKey);
+}
+
+function formatDashPeriodLabel(key, mode) {
+  if (!key) return '—';
+  if (mode === 'month' && /^\d{4}-\d{2}$/.test(key)) {
+    const [y, m] = key.split('-');
+    return new Date(+y, +m - 1, 1).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+  }
+  return key;
+}
+
+function updateDashPeriodBadge() {
+  const mode = dashboardTemporalPeriodMode
+    || (dashboardFormat === 'shorts' ? tempModeShorts : tempMode);
+  const label = dashboardTemporalPeriodKey
+    ? `Período: ${formatDashPeriodLabel(dashboardTemporalPeriodKey, mode)}`
+    : 'Período: —';
+  ['dashPeriodBadge', 'sDashPeriodBadge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('visible', !!dashboardTemporalPeriodKey);
+  });
+  const t1 = document.getElementById('dashPeriodBadgeText');
+  const t2 = document.getElementById('sDashPeriodBadgeText');
+  if (t1) t1.textContent = label;
+  if (t2) t2.textContent = label;
+}
+
+function setDashboardTemporalPeriod(key, mode) {
+  const nextMode = mode || (dashboardFormat === 'shorts' ? tempModeShorts : tempMode);
+  if (dashboardTemporalPeriodKey === key && dashboardTemporalPeriodMode === nextMode) {
+    dashboardTemporalPeriodKey = null;
+    dashboardTemporalPeriodMode = null;
+  } else {
+    dashboardTemporalPeriodKey = key;
+    dashboardTemporalPeriodMode = nextMode;
+  }
+  updateDashPeriodBadge();
+  applyFilters();
+}
+
+function clearDashboardTemporalPeriod(skipApply) {
+  if (!dashboardTemporalPeriodKey && !dashboardTemporalPeriodMode) {
+    updateDashPeriodBadge();
+    return;
+  }
+  dashboardTemporalPeriodKey = null;
+  dashboardTemporalPeriodMode = null;
+  updateDashPeriodBadge();
+  if (!skipApply) applyFilters();
 }
 
 function parseFantasyDate(d) {
@@ -4772,6 +5133,374 @@ async function loadFantasyData() {
   }
 }
 
+function parseEvergreenCSV(text) {
+  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+  if (!lines.length) return [];
+  const parseCSVLine = line => {
+    const result = []; let cur = ''; let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') { inQ = !inQ; continue; }
+      if (line[i] === ',' && !inQ) { result.push(cur); cur = ''; continue; }
+      cur += line[i];
+    }
+    result.push(cur);
+    return result;
+  };
+  const header = parseCSVLine(lines[0]).map(h => h.replace(/["']/g, '').trim());
+  const norm = h => h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const idx = {
+    title: header.findIndex(h => norm(h) === 'video title'),
+    publish: header.findIndex(h => norm(h) === 'publish date'),
+    creator: header.findIndex(h => norm(h) === 'creator'),
+    category: header.findIndex(h => norm(h) === 'category'),
+    median: header.findIndex(h => norm(h) === 'median views'),
+    average: header.findIndex(h => norm(h) === 'average views'),
+    meses: header.findIndex(h => norm(h) === 'meses ativos'),
+    cv: header.findIndex(h => norm(h) === 'cv'),
+  };
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const cols = parseCSVLine(lines[i]);
+    const title = (cols[idx.title] || '').trim();
+    if (!title) continue;
+    const pubRaw = (cols[idx.publish] || '').trim();
+    let dataPublicacao = '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(pubRaw)) dataPublicacao = pubRaw.slice(0, 10);
+    else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(pubRaw)) {
+      const [d, m, y] = pubRaw.split('/');
+      dataPublicacao = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    }
+    const num = v => {
+      if (v == null || v === '') return null;
+      const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+      return Number.isFinite(n) ? n : null;
+    };
+    rows.push({
+      title,
+      dataPublicacao,
+      creator: (cols[idx.creator] || '').trim(),
+      categoria: (cols[idx.category] || '').trim() || '(Sem categoria)',
+      medianViews: num(cols[idx.median]),
+      averageViews: num(cols[idx.average]),
+      mesesAtivos: num(cols[idx.meses]),
+      cv: num(cols[idx.cv]),
+      tipo: 'Long Form',
+    });
+  }
+  return rows;
+}
+
+async function loadEvergreenData() {
+  evergreenLoadError = null;
+  evergreenLoaded = false;
+  allEvergreenData = [];
+  filteredEvergreen = [];
+  renderEvergreenDashboard();
+  try {
+    const csvUrl = 'evergreen.csv?v=' + Date.now();
+    const resp = await fetch(csvUrl, { cache: 'no-store' });
+    if (!resp.ok) throw new Error(`evergreen.csv HTTP ${resp.status}`);
+    const buf = await resp.arrayBuffer();
+    let text = new TextDecoder('utf-8').decode(buf);
+    // Fallback if mojibake-heavy: try windows-1252
+    if ((text.match(/\uFFFD/g) || []).length > 5) {
+      try { text = new TextDecoder('windows-1252').decode(buf); } catch (e) {}
+    }
+    allEvergreenData = parseEvergreenCSV(text);
+    if (!allEvergreenData.length) throw new Error('evergreen.csv vazio ou mal formatado');
+    evergreenLoaded = true;
+    evergreenLoadError = null;
+    applyEvergreenFilters();
+    if (activeTab === 'evergreens') renderEvergreenDashboard();
+  } catch (err) {
+    evergreenLoaded = false;
+    evergreenLoadError = err;
+    allEvergreenData = [];
+    filteredEvergreen = [];
+    renderEvergreenDashboard();
+    console.error('Erro ao carregar evergreen.csv:', err);
+  }
+}
+
+function normalizeTitleKey(t) {
+  return String(t || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\s]/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function findAllDataByTitle(title) {
+  const key = normalizeTitleKey(title);
+  if (!key) return null;
+  return (allData || []).find(r => normalizeTitleKey(r.title) === key) || null;
+}
+
+function applyEvergreenFilters() {
+  if (!evergreenLoaded || evergreenLoadError) {
+    filteredEvergreen = [];
+    return;
+  }
+  // Evergreen = long-form; shorts-only tipo → empty
+  if (baseVelhoTipo === 'shorts') {
+    filteredEvergreen = [];
+    return;
+  }
+  const useVelhoDates = false; // Evergreens uses main date slot (like Base)
+  const dateStart = mainDateStart || '';
+  const dateEnd = mainDateEnd || '';
+  filteredEvergreen = allEvergreenData.filter(r => {
+    if (!creatorAllSelected) {
+      if (selectedCreators.size === 0) return false;
+      if (![...selectedCreators].some(c => creatorsMatch(c, r.creator))) return false;
+    }
+    if (!catAllSelected && selectedCats.size > 0 && !selectedCats.has(r.categoria || '(Sem categoria)')) return false;
+    if (dateStart && r.dataPublicacao && r.dataPublicacao < dateStart) return false;
+    if (dateEnd && r.dataPublicacao && r.dataPublicacao > dateEnd) return false;
+    if (!titleAllSelected && selectedTitles.size > 0 && !selectedTitles.has(r.title)) return false;
+    if (!statusAllSelected && selectedStatuses.size > 0) {
+      const joined = findAllDataByTitle(r.title);
+      if (!joined) return false; // no status match → exclude when status restricted
+      if (!selectedStatuses.has(getFeedbackStatus(joined))) return false;
+    }
+    return Number.isFinite(r.medianViews) && Number.isFinite(r.cv);
+  });
+}
+
+function renderEvergreenDashboard() {
+  const statusEl = document.getElementById('evergreenStatus');
+  const dashEl = document.getElementById('evergreenDashboard');
+  if (!statusEl || !dashEl) return;
+  if (!isEvergreenTabEnabled()) {
+    statusEl.hidden = true;
+    dashEl.hidden = true;
+    return;
+  }
+  if (!evergreenLoaded) {
+    statusEl.hidden = false;
+    dashEl.hidden = true;
+    statusEl.innerHTML = evergreenLoadError
+      ? `<h2>Evergreens</h2><p>Erro ao carregar evergreen.csv: ${String(evergreenLoadError.message || evergreenLoadError)}</p>`
+      : `<h2>Evergreens</h2><p>Carregando dados Evergreen...</p>`;
+    return;
+  }
+  statusEl.hidden = true;
+  dashEl.hidden = false;
+  applyEvergreenFilters();
+  try { renderEvergreenScatter(); } catch (e) { console.error('renderEvergreenScatter:', e.message); }
+  try { renderEvergreenTop10(); } catch (e) { console.error('renderEvergreenTop10:', e.message); }
+}
+
+function renderEvergreenScatter() {
+  const el = document.getElementById('chartEvergreenScatter');
+  if (!el) return;
+  if (chartInstances['chartEvergreenScatter']) {
+    chartInstances['chartEvergreenScatter'].destroy();
+    delete chartInstances['chartEvergreenScatter'];
+  }
+  const rows = filteredEvergreen.filter(r => Number.isFinite(r.medianViews) && Number.isFinite(r.cv));
+  const ct = getChartTheme();
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00A8C4';
+  const maxMeses = Math.max(1, ...rows.map(r => r.mesesAtivos || 1));
+  const minR = 4, maxR = 22;
+  const points = rows.map(r => ({
+    x: r.medianViews,
+    y: r.cv,
+    r: minR + Math.sqrt((r.mesesAtivos || 1) / maxMeses) * (maxR - minR),
+    _title: r.title,
+    _cat: r.categoria,
+    _meses: r.mesesAtivos,
+    _median: r.medianViews,
+    _cv: r.cv,
+  }));
+  // Label a few "stars": high median, relatively low CV
+  const labelCandidates = [...rows]
+    .filter(r => Number.isFinite(r.medianViews) && Number.isFinite(r.cv) && r.cv > 0)
+    .sort((a, b) => (b.medianViews / Math.max(0.15, b.cv)) - (a.medianViews / Math.max(0.15, a.cv)))
+    .slice(0, 5);
+  const labelSet = new Set(labelCandidates.map(r => r.title));
+
+  const labelPlugin = {
+    id: 'egBubbleLabels',
+    afterDatasetsDraw(chart) {
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data) return;
+      const c = chart.ctx;
+      c.save();
+      c.font = '600 10px system-ui,sans-serif';
+      c.fillStyle = ct.tick;
+      c.textAlign = 'left';
+      c.textBaseline = 'bottom';
+      meta.data.forEach((pt, i) => {
+        const raw = points[i];
+        if (!raw || !labelSet.has(raw._title)) return;
+        const { x, y } = pt.getProps(['x', 'y'], true);
+        c.fillText(truncateTitle(raw._title, 28), x + 8, y - 6);
+      });
+      c.restore();
+    }
+  };
+
+  chartInstances['chartEvergreenScatter'] = new Chart(el, {
+    type: 'bubble',
+    data: {
+      datasets: [{
+        label: 'Evergreens',
+        data: points,
+        backgroundColor: rows.map(r => ((CAT_COLORS[r.categoria] || accent) + '99')),
+        borderColor: rows.map(r => (CAT_COLORS[r.categoria] || accent)),
+        borderWidth: 1,
+      }]
+    },
+    plugins: [labelPlugin],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 300 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...chartTooltipTheme(),
+          callbacks: {
+            label: ctx => {
+              const p = ctx.raw;
+              return [
+                ` ${p._title}`,
+                ` Mediana: ${fmtNum(Math.round(p._median))} · CV: ${Number(p._cv).toFixed(2)} · Meses: ${p._meses ?? '—'}`,
+              ];
+            }
+          }
+        },
+        annotation: {
+          annotations: {
+            cvLine: {
+              type: 'line',
+              yMin: 1, yMax: 1,
+              borderColor: colorMixSafe(accent, 0.7),
+              borderWidth: 1.5,
+              borderDash: [6, 4],
+              label: {
+                display: true,
+                content: 'CV = 1,0',
+                position: 'end',
+                backgroundColor: 'transparent',
+                color: ct.tick,
+                font: { size: 10, weight: '600' },
+              }
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Visualizações Mensais (Mediana)', color: ct.tick, font: { size: 11 } },
+          ticks: { font: { size: 9 }, color: ct.tick, callback: v => fmtNum(v) },
+          grid: { color: ct.grid },
+        },
+        y: {
+          title: { display: true, text: 'Instabilidade (CV)', color: ct.tick, font: { size: 11 } },
+          ticks: { font: { size: 9 }, color: ct.tick },
+          grid: { color: ct.grid },
+          suggestedMin: 0,
+        }
+      }
+    }
+  });
+}
+
+function colorMixSafe(hex, alpha) {
+  const raw = String(hex || '#00A8C4').replace('#', '');
+  const full = raw.length === 3 ? raw.split('').map(c => c + c).join('') : raw.slice(0, 6);
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return `rgba(0,168,196,${alpha})`;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function renderEvergreenTop10() {
+  const el = document.getElementById('chartEvergreenTop10');
+  if (!el) return;
+  if (chartInstances['chartEvergreenTop10']) {
+    chartInstances['chartEvergreenTop10'].destroy();
+    delete chartInstances['chartEvergreenTop10'];
+  }
+  const top = [...filteredEvergreen]
+    .filter(r => Number.isFinite(r.medianViews))
+    .sort((a, b) => b.medianViews - a.medianViews)
+    .slice(0, 10)
+    .reverse(); // Chart.js horizontal: first at bottom
+  const ct = getChartTheme();
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00A8C4';
+  const labels = top.map(r => truncateTitle(r.title, 36));
+  const values = top.map(r => r.medianViews);
+  const colors = top.map(r => (CAT_COLORS[r.categoria] || accent) + 'cc');
+
+  chartInstances['chartEvergreenTop10'] = new Chart(el, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Median Views',
+        data: values,
+        backgroundColor: colors,
+        borderColor: colors.map(c => c.replace(/cc$/i, 'ff')),
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 300 },
+      layout: { padding: { right: 52 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...chartTooltipTheme(),
+          callbacks: {
+            title: ctx => top[ctx[0].dataIndex]?.title || '',
+            label: ctx => ` Mediana: ${fmtNum(Math.round(ctx.parsed.x))}`,
+          }
+        },
+      },
+      scales: {
+        x: {
+          ticks: { font: { size: 9 }, color: ct.tick, callback: v => fmtNum(v) },
+          grid: { color: ct.grid },
+        },
+        y: {
+          ticks: { font: { size: 10 }, color: ct.tick },
+          grid: { display: false },
+        }
+      }
+    },
+    plugins: [{
+      id: 'egBarEndLabels',
+      afterDatasetsDraw(chart) {
+        const meta = chart.getDatasetMeta(0);
+        const c = chart.ctx;
+        c.save();
+        c.font = '600 10px system-ui,sans-serif';
+        c.fillStyle = ct.tick;
+        c.textAlign = 'left';
+        c.textBaseline = 'middle';
+        meta.data.forEach((bar, i) => {
+          const val = values[i];
+          if (!Number.isFinite(val)) return;
+          const { x, y } = bar.getProps(['x', 'y'], true);
+          c.fillText(fmtNum(Math.round(val)), x + 6, y);
+        });
+        c.restore();
+      }
+    }]
+  });
+}
+
 function parseCSVText(text) {
   const lines = text.split(/\r?\n/);
   const colMap = {
@@ -4993,17 +5722,18 @@ function syncFantasyFormatFilterUI() {
   }
 }
 
-/** Per-tab sticky slot: Dashboard/Feedbacks TIPO | Base/VELHO TIPO | Fantasy TIPO. */
+/** Per-tab sticky slot: Dashboard/Feedbacks TIPO | Base/VELHO/Evergreens TIPO | Fantasy TIPO. */
 function syncFormatControlsVisibility() {
   const dashGroup = document.getElementById('dashboardTipoGroup');
   const baseVelhoGroup = document.getElementById('baseVelhoTipoGroup');
   const fantasyGroup = document.getElementById('filterTipoGroup');
   const onDashOrFb = activeTab === 'dashboard' || activeTab === 'feedbacks';
-  const onBaseVelho = activeTab === 'basedados' || activeTab === 'velho';
+  const onBaseVelho = activeTab === 'basedados' || activeTab === 'velho' || activeTab === 'evergreens';
   const onFantasy = activeTab === 'fantasy';
   if (dashGroup) dashGroup.style.display = onDashOrFb ? '' : 'none';
   if (baseVelhoGroup) baseVelhoGroup.style.display = onBaseVelho ? '' : 'none';
   if (fantasyGroup) fantasyGroup.style.display = onFantasy ? '' : 'none';
+  syncStatusFilterVisibility();
 }
 
 /**
@@ -5047,6 +5777,7 @@ function setDashboardFormat(fmt) {
   const changed = dashboardFormat !== fmt;
   dashboardFormat = fmt;
   syncDashboardFormatUI();
+  renderStatusPills();
   if (activeTab === 'feedbacks') {
     if (changed) {
       syncFeedbackStatusFilterOptions();
@@ -5056,8 +5787,10 @@ function setDashboardFormat(fmt) {
   }
   if (activeTab !== 'dashboard') return;
   if (!changed) return;
+  // Period keys are mode-specific; clear when flipping LF ↔ Shorts
+  clearDashboardTemporalPeriod(true);
   syncDashboardPanels();
-  renderVisibleDashboardPipeline();
+  applyFilters();
 }
 
 /**
@@ -5068,8 +5801,9 @@ function setBaseVelhoTipo(val) {
   const changed = baseVelhoTipo !== val;
   baseVelhoTipo = val;
   syncBaseVelhoTipoUI();
+  renderStatusPills();
   if (!changed) return;
-  if (activeTab === 'basedados' || activeTab === 'velho') {
+  if (activeTab === 'basedados' || activeTab === 'velho' || activeTab === 'evergreens') {
     applyFilters();
   }
 }
@@ -5096,6 +5830,9 @@ function switchTab(tab) {
   if (tab === 'fantasy' && !isFantasyTabEnabled()) {
     tab = 'dashboard';
   }
+  if (tab === 'evergreens' && !isEvergreenTabEnabled()) {
+    tab = 'dashboard';
+  }
   const prevTab = activeTab;
   const prevWasFantasy = prevTab === 'fantasy';
   const nextIsFantasy = tab === 'fantasy' && isFantasyTabEnabled();
@@ -5108,11 +5845,15 @@ function switchTab(tab) {
   document.getElementById('panelFeedbacks').style.display  = tab === 'feedbacks'  ? '' : 'none';
   document.getElementById('panelBaseDados').style.display  = tab === 'basedados'  ? '' : 'none';
   document.getElementById('panelVelho').style.display      = tab === 'velho'      ? '' : 'none';
+  const panelEg = document.getElementById('panelEvergreens');
+  if (panelEg) panelEg.style.display = tab === 'evergreens' ? '' : 'none';
   document.getElementById('panelFantasy').style.display    = tab === 'fantasy'    ? '' : 'none';
   document.getElementById('tabBtnDash').classList.toggle('active',      tab === 'dashboard');
   document.getElementById('tabBtnFeedbacks').classList.toggle('active', tab === 'feedbacks');
   document.getElementById('tabBtnBase').classList.toggle('active',      tab === 'basedados');
   document.getElementById('tabBtnVelho').classList.toggle('active',     tab === 'velho');
+  const egBtn = document.getElementById('tabBtnEvergreens');
+  if (egBtn) egBtn.classList.toggle('active', tab === 'evergreens');
   const fantasyBtn = document.getElementById('tabBtnFantasy');
   if (fantasyBtn) fantasyBtn.classList.toggle('active', tab === 'fantasy');
 
@@ -5135,7 +5876,7 @@ function switchTab(tab) {
       setNumericRangesEnabled(true);
     }
     // VELHO e Dashboard/Base/Feedbacks mantêm datas independentes — reaplicar ao entrar/sair do VELHO ou da Fantasy
-    if (prevWasFantasy || prevTab === 'velho' || tab === 'velho') {
+    if (prevWasFantasy || prevTab === 'velho' || tab === 'velho' || prevTab === 'evergreens' || tab === 'evergreens' || prevTab === 'dashboard' || tab === 'dashboard') {
       applyFilters();
     }
   }
@@ -5144,6 +5885,7 @@ function switchTab(tab) {
   if (tab === 'dashboard')  renderVisibleDashboardPipeline();
   if (tab === 'feedbacks')  renderFeedbacksTab();
   if (tab === 'velho')      renderVelho();
+  if (tab === 'evergreens') renderEvergreenDashboard();
 }
 
 // ── Shared filter options (Main ↔ Fantasy) ───────────────────────────────────
@@ -5433,8 +6175,10 @@ function renderCategoryChips() {
     .sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
   const esc = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const todasBg = '#38BDF8';
+  const todasFg = contrastTextForBg(todasBg);
 
-  let html = `<button type="button" class="fp-chip${catAllSelected ? ' selected' : ''}" onclick="toggleAllCats()">
+  let html = `<button type="button" class="fp-chip cat-filled${catAllSelected ? ' selected' : ''}" onclick="toggleAllCats()" style="background:${todasBg};color:${todasFg};">
     <span class="fp-chip-check">${checkSvg}</span><span class="fp-chip-label">Todas</span>
   </button>`;
 
@@ -5442,9 +6186,10 @@ function renderCategoryChips() {
     const isGhost = !available.has(c);
     const selected = !catAllSelected && selectedCats.has(c);
     const color = (CAT_COLORS && CAT_COLORS[c]) || '#64748b';
+    const fg = contrastTextForBg(color);
     const dis = isGhost && !selected ? ' disabled' : '';
-    html += `<button type="button" class="fp-chip${selected ? ' selected' : ''}${dis}" ${isGhost && !selected ? 'disabled' : ''} onclick="toggleCatChip('${esc(c)}')" title="${isGhost ? c + ' (indisponível)' : c}">
-      <span class="fp-chip-dot" style="background:${color};"></span><span class="fp-chip-label">${c}</span>
+    html += `<button type="button" class="fp-chip cat-filled${selected ? ' selected' : ''}${dis}" ${isGhost && !selected ? 'disabled' : ''} onclick="toggleCatChip('${esc(c)}')" title="${isGhost ? c + ' (indisponível)' : c}" style="background:${color};color:${fg};">
+      <span class="fp-chip-label">${c}</span>
     </button>`;
   });
   wrap.innerHTML = html;
@@ -5535,6 +6280,7 @@ function init() {
   syncFantasyFormatFilterUI();
   syncDashboardPanels();
   syncTempModeButtons();
+  renderStatusPills();
   // Mostrar VELHO imediatamente (evita tela preta enquanto applyFilters renderiza gráficos)
   const panelVelho = document.getElementById('panelVelho');
   if (panelVelho) panelVelho.style.display = '';
@@ -6282,6 +7028,10 @@ function applyFilters() {
     if (dateStart && r.dataPublicacao < dateStart) return false;
     if (dateEnd   && r.dataPublicacao > dateEnd)   return false;
     if (!titleAllSelected && selectedTitles.size > 0 && !selectedTitles.has(r.title)) return false;
+    // Status (Feedbacks rules) — multi-select; skipped for Fantasy pipeline
+    if (!statusAllSelected && selectedStatuses.size > 0) {
+      if (!selectedStatuses.has(getFeedbackStatus(r))) return false;
+    }
     // Semana removida da UI — sempre todas
     if (rangeVals.viewsMinSet && Number.isFinite(r.views) && r.views < rangeVals.viewsMin) return false;
     if (rangeVals.viewsMaxSet && Number.isFinite(r.views) && r.views > rangeVals.viewsMax) return false;
@@ -6309,12 +7059,14 @@ function applyFilters() {
     }
     return true;
   };
-  // Long Form only → used by Dashboard and Análise Avançada
-  filteredData   = allData.filter(r => (r.tipo||'').toLowerCase().includes('long') && baseFilter(r));
-  filteredLong   = filteredData; // alias — all Dashboard/Análise Avançada code uses filteredLong
-  // Shorts only → used by Shorts tab
-  filteredShorts = allData.filter(r => (r.tipo||'').toLowerCase().includes('short') && baseFilter(r));
-  // Base de Dados + VELHO — Tipo from shared baseVelhoTipo (not Dashboard / Fantasy)
+  // Long Form / Shorts before period — temporal chart needs full buckets
+  filteredLongNoPeriod = allData.filter(r => (r.tipo||'').toLowerCase().includes('long') && baseFilter(r));
+  filteredShortsNoPeriod = allData.filter(r => (r.tipo||'').toLowerCase().includes('short') && baseFilter(r));
+  // Period filter only on Dashboard active view
+  filteredLong   = applyDashboardPeriodToRows(filteredLongNoPeriod);
+  filteredShorts = applyDashboardPeriodToRows(filteredShortsNoPeriod);
+  filteredData   = filteredLong; // alias — all Dashboard/Análise Avançada code uses filteredLong
+  // Base de Dados + VELHO — Tipo from shared baseVelhoTipo (not Dashboard / Fantasy); no temporal period
   const tipo = baseVelhoTipo || '';
   filteredAll = allData.filter(r => {
     if (tipo === 'long'   && !(r.tipo||'').toLowerCase().includes('long'))  return false;
@@ -6333,6 +7085,9 @@ function applyFilters() {
       renderTable();
     } else if (activeTab === 'feedbacks') {
       renderFeedbacksTab();
+    } else if (activeTab === 'evergreens') {
+      applyEvergreenFilters();
+      renderEvergreenDashboard();
     }
   } catch (e) {
     console.error('applyFilters render error:', e.message, e.stack);
@@ -6351,10 +7106,13 @@ function clearFilters() {
   selectedCats.clear();
   selectedTitles.clear();
   selectedCreators.clear();
+  selectedStatuses.clear();
   catAllSelected = true;
   creatorAllSelected = true;
   titleAllSelected = true;
+  statusAllSelected = true;
   forceWeekAllSelected();
+  clearDashboardTemporalPeriod(true);
   updateCatInput();
   if (typeof updateTitleInput === 'function') {
     try { updateTitleInput(); } catch (e) {}
@@ -6371,6 +7129,7 @@ function clearFilters() {
   syncBaseVelhoTipoUI();
   syncFantasyFormatFilterUI();
   syncDashboardPanels();
+  syncStatusFilterVisibility();
 
   if (isFantasyTabActive()) {
     initFantasyTemporalDefaults();
@@ -6390,6 +7149,7 @@ function clearFilters() {
   }
   renderCreatorToggle();
   renderCategoryChips();
+  renderStatusPills();
   updateDateSummaryUI();
   applyFilters();
   if (activeTab === 'dashboard') renderVisibleDashboardPipeline();
@@ -7542,11 +8302,13 @@ function syncTempModeButtons() {
 }
 
 function setTempMode(mode) {
+  if (tempMode !== mode) clearDashboardTemporalPeriod(true);
   tempMode = mode;
   syncTempModeButtons();
   const badge = document.getElementById('comparisonBadge');
   if (badge) badge.style.display = 'none';
-  renderTemporal();
+  if (activeTab === 'dashboard') applyFilters();
+  else renderTemporal();
 }
 
 function getPeriodKey(dateStr, mode) {
@@ -7602,8 +8364,10 @@ function makeTempChart(id, labels, data, label, color, type='line', yFmt, wTitle
 }
 
 function renderTemporal() {
-  const d = filteredData;
+  // Use pre-period rows so all buckets stay clickable while KPIs filter
+  const d = (filteredLongNoPeriod && filteredLongNoPeriod.length) ? filteredLongNoPeriod : filteredData;
   if (!d.length) return;
+  updateDashPeriodBadge();
 
   const grouped = groupByPeriod(d, tempMode);
   const sortWeekKey = k => { const m = k.match(/W(\d+)\/(\d+)/); return m ? parseInt(m[2])*1000+parseInt(m[1]) : 0; };
@@ -7655,11 +8419,16 @@ function renderTemporal() {
 
   const yFmt = getYFmt(tempMetric);
   const COLORS = ['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#84cc16','#ec4899','#6366f1','#14b8a6','#fb923c'];
+  const selIdx = (dashboardTemporalPeriodKey && dashboardTemporalPeriodMode === tempMode)
+    ? keys.indexOf(dashboardTemporalPeriodKey) : -1;
+  const pointRadiusArr = keys.map((_, i) => i === selIdx ? 7 : 3);
+  const pointBorderArr = keys.map((_, i) => i === selIdx ? 3 : 2);
 
   if (chartInstances['chartTempViews']) { chartInstances['chartTempViews'].destroy(); delete chartInstances['chartTempViews']; }
   const el = document.getElementById('chartTempViews');
   if (!el) return;
   const ct = getChartTheme();
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00F0FF';
 
   let datasets = [];
   if (tempSelectedCats.size === 0) {
@@ -7667,9 +8436,10 @@ function renderTemporal() {
     const agg = keys.map(k => getMetricVal(grouped[k], tempMetric));
     const counts = keys.map(k => grouped[k].length);
     const lineLabel = tempMetric === 'viewsMedian' ? 'Views Mediana' : 'Agregado';
+    const barBg = keys.map((_, i) => i === selIdx ? '#06b6d488' : '#06b6d422');
     datasets = [
-      { type:'line', label:lineLabel, data:agg, borderColor:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#00F0FF'), backgroundColor:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#00F0FF')+'22', fill:true, tension:0.3, pointRadius:3, borderWidth:2, yAxisID:'yMain', order:1 },
-      { type:'bar',  label:'Qtd Vídeos', data:counts, backgroundColor:'#06b6d422', borderColor:'#06b6d4', borderWidth:1, borderRadius:3, yAxisID:'yCount', order:2 },
+      { type:'line', label:lineLabel, data:agg, borderColor:accent, backgroundColor:accent+'22', fill:true, tension:0.3, pointRadius:pointRadiusArr, pointHoverRadius:8, borderWidth:2, pointBorderWidth:pointBorderArr, pointBackgroundColor:accent, yAxisID:'yMain', order:1 },
+      { type:'bar',  label:'Qtd Vídeos', data:counts, backgroundColor:barBg, borderColor:'#06b6d4', borderWidth:1, borderRadius:3, yAxisID:'yCount', order:2 },
     ];
   } else {
     // One line per selected category
@@ -7680,7 +8450,7 @@ function renderTemporal() {
         return rows.length ? getMetricVal(rows, tempMetric) : null;
       });
       const col = CAT_COLORS[cat]||COLORS[i%COLORS.length];
-      return { type:'line', label:cat, data:catData, borderColor:col, backgroundColor:col+'22', fill:false, tension:0.3, pointRadius:3, borderWidth:2, spanGaps:true, yAxisID:'yMain', order:1 };
+      return { type:'line', label:cat, data:catData, borderColor:col, backgroundColor:col+'22', fill:false, tension:0.3, pointRadius:pointRadiusArr, pointHoverRadius:8, borderWidth:2, pointBorderWidth:pointBorderArr, spanGaps:true, yAxisID:'yMain', order:1 };
     });
   }
 
@@ -7690,6 +8460,17 @@ function renderTemporal() {
     data: { labels, datasets },
     options: {
       responsive:true, maintainAspectRatio:false, animation:{duration:300},
+      onClick: (evt, elements) => {
+        _tempPeriodClickGuard = true;
+        setTimeout(() => { _tempPeriodClickGuard = false; }, 0);
+        if (!elements.length) {
+          if (dashboardTemporalPeriodKey) clearDashboardTemporalPeriod();
+          return;
+        }
+        const idx = elements[0].index;
+        const key = keys[idx];
+        if (key) setDashboardTemporalPeriod(key, tempMode);
+      },
       plugins: {
         legend: { display: tempSelectedCats.size > 0, position:'top', labels:{font:{size:10},boxWidth:12} },
         tooltip: { ...chartTooltipTheme(), callbacks: {
@@ -7721,7 +8502,7 @@ function renderTemporal() {
       },
       scales: {
         x: { ticks:{font:{size:9},color:ct.tick,maxRotation:45}, grid:{display:false} },
-        yMain: { position:'left', ticks:{font:{size:9},color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00F0FF',callback:yFmt}, grid:{color:ct.grid, drawBorder:false} },
+        yMain: { position:'left', ticks:{font:{size:9},color: accent,callback:yFmt}, grid:{color:ct.grid, drawBorder:false} },
         yCount: hasCountAxis
           ? { position:'right', ticks:{font:{size:9},color:'#06b6d4',callback:v=>Math.round(v)}, grid:{drawOnChartArea:false} }
           : { display:false }
@@ -8330,9 +9111,11 @@ let inscritosModeShorts = 'conversao';
 let tempModeShorts = 'month'; // default Mês; session-persisted (not reset on LF↔Shorts toggle)
 
 function setSTempMode(mode) {
+  if (tempModeShorts !== mode) clearDashboardTemporalPeriod(true);
   tempModeShorts = mode;
   syncTempModeButtons();
-  renderShortsTemporal();
+  if (activeTab === 'dashboard') applyFilters();
+  else renderShortsTemporal();
 }
 
 function setChartModeShorts(mode) {
@@ -8416,8 +9199,9 @@ function renderShortsKPIs() {
 }
 
 function renderShortsTemporal() {
-  const d = filteredShorts;
+  const d = (filteredShortsNoPeriod && filteredShortsNoPeriod.length) ? filteredShortsNoPeriod : filteredShorts;
   if (!d.length) return;
+  updateDashPeriodBadge();
   const grouped = groupByPeriod(d, tempModeShorts);
   const sortWeekKey = k => { const m = k.match(/W(\d+)\/(\d+)/); return m ? parseInt(m[2])*1000+parseInt(m[1]) : 0; };
   const keys = Object.keys(grouped).sort((a,b) =>
@@ -8466,6 +9250,11 @@ function renderShortsTemporal() {
   const counts = keys.map(k => grouped[k].length);
   const yFmt   = getYFmt(sTempMetric);
   const lineLabel = sTempMetric === 'viewsMedian' ? 'Views Mediana' : 'Agregado';
+  const selIdx = (dashboardTemporalPeriodKey && dashboardTemporalPeriodMode === tempModeShorts)
+    ? keys.indexOf(dashboardTemporalPeriodKey) : -1;
+  const pointRadiusArr = keys.map((_, i) => i === selIdx ? 7 : 3);
+  const pointBorderArr = keys.map((_, i) => i === selIdx ? 3 : 2);
+  const barBg = keys.map((_, i) => i === selIdx ? '#06b6d488' : '#06b6d422');
 
   if (chartInstances['chartSTempViews']) { chartInstances['chartSTempViews'].destroy(); delete chartInstances['chartSTempViews']; }
   const el = document.getElementById('chartSTempViews');
@@ -8473,11 +9262,22 @@ function renderShortsTemporal() {
   const ct = getChartTheme();
   chartInstances['chartSTempViews'] = new Chart(el, {
     data: { labels, datasets: [
-      { type:'line', label:lineLabel, data:agg, borderColor:SHORTS_THEME, backgroundColor:SHORTS_THEME+'22', fill:true, tension:0.3, pointRadius:3, borderWidth:2, yAxisID:'yMain', order:1 },
-      { type:'bar',  label:'Qtd Vídeos', data:counts, backgroundColor:'#06b6d422', borderColor:'#06b6d4', borderWidth:1, borderRadius:3, yAxisID:'yCount', order:2 },
+      { type:'line', label:lineLabel, data:agg, borderColor:SHORTS_THEME, backgroundColor:SHORTS_THEME+'22', fill:true, tension:0.3, pointRadius:pointRadiusArr, pointHoverRadius:8, borderWidth:2, pointBorderWidth:pointBorderArr, pointBackgroundColor:SHORTS_THEME, yAxisID:'yMain', order:1 },
+      { type:'bar',  label:'Qtd Vídeos', data:counts, backgroundColor:barBg, borderColor:'#06b6d4', borderWidth:1, borderRadius:3, yAxisID:'yCount', order:2 },
     ]},
     options: {
       responsive:true, maintainAspectRatio:false, animation:{duration:300},
+      onClick: (evt, elements) => {
+        _tempPeriodClickGuard = true;
+        setTimeout(() => { _tempPeriodClickGuard = false; }, 0);
+        if (!elements.length) {
+          if (dashboardTemporalPeriodKey) clearDashboardTemporalPeriod();
+          return;
+        }
+        const idx = elements[0].index;
+        const key = keys[idx];
+        if (key) setDashboardTemporalPeriod(key, tempModeShorts);
+      },
       plugins: { legend:{display:false}, tooltip:{ ...chartTooltipTheme(), callbacks:{
         title: ctx => wTitle(ctx[0].dataIndex),
         label: ctx => ctx.datasetIndex===1 ? ` Qtd Vídeos: ${ctx.parsed.y}` : ` ${getTooltipFmt(sTempMetric, ctx.parsed.y)}`
@@ -9282,6 +10082,17 @@ function setVelhoSort(mode) {
   renderVelho();
 }
 
+function setVelhoSortDir(dir) {
+  if (dir !== 'asc' && dir !== 'desc') return;
+  velhoSortDir = dir;
+  const ascBtn = document.getElementById('btnVelhoSortAsc');
+  const descBtn = document.getElementById('btnVelhoSortDesc');
+  if (ascBtn) ascBtn.classList.toggle('active', dir === 'asc');
+  if (descBtn) descBtn.classList.toggle('active', dir === 'desc');
+  velhoVisibleCount = 30;
+  renderVelho();
+}
+
 function loadMoreVelho() {
   velhoVisibleCount += 30;
   renderVelho();
@@ -9318,49 +10129,30 @@ function getVelhoSortedRows() {
     return 0;
   };
   rows.sort((a, b) => {
+    let primary = 0;
     if (velhoSort === 'outlier') {
-      const o = outCmp(a, b); if (o) return o;
-      const v = viewsCmp(a, b); if (v) return v;
-      return dateCmp(a, b);
+      primary = outCmp(a, b); if (!primary) primary = viewsCmp(a, b); if (!primary) primary = dateCmp(a, b);
+    } else if (velhoSort === 'views') {
+      primary = viewsCmp(a, b); if (!primary) primary = outCmp(a, b); if (!primary) primary = dateCmp(a, b);
+    } else if (velhoSort === 'ctr') {
+      primary = metricCmpDesc(a, b, r => r.ctr); if (!primary) primary = viewsCmp(a, b); if (!primary) primary = dateCmp(a, b);
+    } else if (velhoSort === 'gancho') {
+      primary = metricCmpDesc(a, b, r => r.gancho); if (!primary) primary = viewsCmp(a, b); if (!primary) primary = dateCmp(a, b);
+    } else if (velhoSort === 'avgViewDur') {
+      primary = metricCmpDesc(a, b, r => r.avgViewDurSec); if (!primary) primary = viewsCmp(a, b); if (!primary) primary = dateCmp(a, b);
+    } else if (velhoSort === 'avgViewed') {
+      primary = metricCmpDesc(a, b, r => r.avgViewedPct); if (!primary) primary = viewsCmp(a, b); if (!primary) primary = dateCmp(a, b);
+    } else if (velhoSort === 'fantasyClicks') {
+      primary = metricCmpDesc(a, b, r => r.fantasyClicks); if (!primary) primary = viewsCmp(a, b); if (!primary) primary = dateCmp(a, b);
+    } else if (velhoSort === 'fantasyConversion') {
+      primary = metricCmpDesc(a, b, r => r.fantasyConversion);
+      if (!primary) primary = metricCmpDesc(a, b, r => r.fantasyClicks);
+      if (!primary) primary = viewsCmp(a, b);
+      if (!primary) primary = dateCmp(a, b);
+    } else {
+      primary = dateCmp(a, b); if (!primary) primary = viewsCmp(a, b);
     }
-    if (velhoSort === 'views') {
-      const v = viewsCmp(a, b); if (v) return v;
-      const o = outCmp(a, b); if (o) return o;
-      return dateCmp(a, b);
-    }
-    if (velhoSort === 'ctr') {
-      const c = metricCmpDesc(a, b, r => r.ctr); if (c) return c;
-      const v = viewsCmp(a, b); if (v) return v;
-      return dateCmp(a, b);
-    }
-    if (velhoSort === 'gancho') {
-      const g = metricCmpDesc(a, b, r => r.gancho); if (g) return g;
-      const v = viewsCmp(a, b); if (v) return v;
-      return dateCmp(a, b);
-    }
-    if (velhoSort === 'avgViewDur') {
-      const d = metricCmpDesc(a, b, r => r.avgViewDurSec); if (d) return d;
-      const v = viewsCmp(a, b); if (v) return v;
-      return dateCmp(a, b);
-    }
-    if (velhoSort === 'avgViewed') {
-      const p = metricCmpDesc(a, b, r => r.avgViewedPct); if (p) return p;
-      const v = viewsCmp(a, b); if (v) return v;
-      return dateCmp(a, b);
-    }
-    if (velhoSort === 'fantasyClicks') {
-      const c = metricCmpDesc(a, b, r => r.fantasyClicks); if (c) return c;
-      const v = viewsCmp(a, b); if (v) return v;
-      return dateCmp(a, b);
-    }
-    if (velhoSort === 'fantasyConversion') {
-      const c = metricCmpDesc(a, b, r => r.fantasyConversion); if (c) return c;
-      const fc = metricCmpDesc(a, b, r => r.fantasyClicks); if (fc) return fc;
-      const v = viewsCmp(a, b); if (v) return v;
-      return dateCmp(a, b);
-    }
-    const d = dateCmp(a, b); if (d) return d;
-    return viewsCmp(a, b);
+    return velhoSortDir === 'asc' ? -primary : primary;
   });
   return rows;
 }
@@ -9431,11 +10223,13 @@ document.addEventListener('DOMContentLoaded', () => {
   updateThemeBtn();
   updateEyeBtn();
   syncFantasyTabVisibility();
+  syncEvergreenTabVisibility();
   syncFormatControlsVisibility();
   syncDashboardFormatUI();
   syncBaseVelhoTipoUI();
   syncFantasyFormatFilterUI();
   syncDashboardPanels();
+  renderStatusPills();
   syncChromeHeightVar();
   setFiltersSidebarOpen(false);
   // Mostra shell do VELHO imediatamente (evita tela preta enquanto o CSV carrega)
@@ -9450,6 +10244,19 @@ document.addEventListener('DOMContentLoaded', () => {
   if (isFantasyTabEnabled()) {
     loadFantasyData(); // só quando a aba Fantasy estiver habilitada
   }
+  if (isEvergreenTabEnabled()) {
+    loadEvergreenData();
+  }
+  // Clear dashboard temporal period when clicking outside the temporal chart card
+  document.addEventListener('click', e => {
+    if (_tempPeriodClickGuard) return;
+    if (!dashboardTemporalPeriodKey || activeTab !== 'dashboard') return;
+    if (e.target.closest('#dashPeriodBadge, #sDashPeriodBadge')) return;
+    const cardId = dashboardFormat === 'shorts' ? 'sTempChartCard' : 'tempChartCard';
+    const card = document.getElementById(cardId);
+    if (card && card.contains(e.target)) return;
+    clearDashboardTemporalPeriod();
+  });
 });
 </script>
 </body>
