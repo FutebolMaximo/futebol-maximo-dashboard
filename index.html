@@ -9011,15 +9011,18 @@ function classifyVideo(r) {
   // Reembalar: Imp baixa + Avg Viewed alta (Views indiferente)
   if (!highImp && highAvg)
     return { status:'Reembalar', color:'#60a5fa', bg:'rgba(96,165,250,.18)', icon:'🔵', diag:'Trocar Thumb & Titulo', acao:'Testar nova thumbnail e titulo' };
-  // Storytelling: Imp alta + Avg baixa + Views baixas
-  if (highImp && !highAvg && !highViews)
+  // Storytelling: Imp alta + Avg baixa + (Views baixas OU Dur <6:00 com Views altas)
+  // 1) Imp ≥500K, Avg <40%, Views <49K
+  // 2) Imp ≥500K, Views ≥49K, Avg <40%, Dur <6:00 (antes em Chamativo)
+  if (highImp && !highAvg && (!highViews || !highDur))
     return { status:'Storytelling', color:'#fcd34d', bg:'rgba(252,211,77,.18)', icon:'🟡', diag:'Melhorar retenção', acao:'Revisar storytelling e ritmo de entrega' };
-  // Chamativo:
-  // 1) Imp baixa + Avg baixa + Views altas
-  // 2) Imp alta + Views altas + Avg baixa + Dur <6:00 (não escalou)
-  if ((!highImp && !highAvg && highViews) || (highImp && highViews && !highAvg && !highDur))
+  // Chamativo: Imp baixa + Avg baixa + Views altas
+  if (!highImp && !highAvg && highViews)
     return { status:'Chamativo', color:'#c084fc', bg:'rgba(192,132,252,.18)', icon:'🟣', diag:'Melhorar retenção / profundidade', acao:'Revisar conteúdo para converter alcance em retenção' };
-  // Não Escalar: restante (inclui Imp alta + Avg alta + Views baixas)
+  // Não Escalar: Imp baixa + Avg baixa + Views baixas
+  if (!highImp && !highAvg && !highViews)
+    return { status:'Não Escalar', color:'#fca5a5', bg:'rgba(252,165,165,.18)', icon:'🔴', diag:'Aperfeicoar Formato', acao:'Revisar pauta e reformular formato' };
+  // Fallback residual (ex.: Imp alta + Avg alta + Views baixas)
   return { status:'Não Escalar', color:'#fca5a5', bg:'rgba(252,165,165,.18)', icon:'🔴', diag:'Aperfeicoar Formato', acao:'Revisar pauta e reformular formato' };
 }
 
@@ -9107,9 +9110,9 @@ function updateFeedbackSectionCopy() {
       <ul>
         <li><strong>Escalar:</strong> Impressões ≥500K, Views ≥49K e (Avg Viewed% ≥40% ou Avg View Dur ≥6:00).</li>
         <li><strong>Reembalar:</strong> Impressões &lt;500K e Avg Viewed% ≥40% (Views indiferente).</li>
-        <li><strong>Storytelling:</strong> Impressões ≥500K, Avg Viewed% &lt;40% e Views &lt;49K.</li>
-        <li><strong>Chamativo:</strong> (1) Impressões &lt;500K, Avg Viewed% &lt;40% e Views ≥49K; ou (2) Impressões ≥500K, Views ≥49K, Avg Viewed% &lt;40% e Avg View Dur &lt;6:00.</li>
-        <li><strong>Não Escalar:</strong> demais combinações (inclui Impressões ≥500K, Avg Viewed% ≥40% e Views &lt;49K).</li>
+        <li><strong>Storytelling:</strong> (1) Impressões ≥500K, Avg Viewed% &lt;40% e Views &lt;49K; ou (2) Impressões ≥500K, Views ≥49K, Avg Viewed% &lt;40% e Avg View Dur &lt;6:00.</li>
+        <li><strong>Chamativo:</strong> Impressões &lt;500K, Avg Viewed% &lt;40% e Views ≥49K.</li>
+        <li><strong>Não Escalar:</strong> Impressões &lt;500K, Avg Viewed% &lt;40% e Views &lt;49K.</li>
       </ul>`;
   }
 }
