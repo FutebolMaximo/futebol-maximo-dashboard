@@ -218,3 +218,11 @@ Untracked files:
 no changes added to commit (use "git add" and/or "git commit -a")
 To https://github.com/FutebolMaximo/futebol-maximo-dashboard
    85db83c..a29f225  main -> main
+[main 9639859] Atualizacao automatica das bases pelo KNIME - Wed 12/16/2026  6:18:50.61
+ 2 files changed, 9766 insertions(+), 9529 deletions(-)
+To https://github.com/FutebolMaximo/futebol-maximo-dashboard
+   86597f4..9639859  main -> main
+[main 2a2872b] Atualizacao automatica das bases pelo KNIME - Thu 12/17/2026  9:07:04.21
+ 2 files changed, 10162 insertions(+), 9955 deletions(-)
+To https://github.com/FutebolMaximo/futebol-maximo-dashboard
+   9639859..2a2872b  main -> main

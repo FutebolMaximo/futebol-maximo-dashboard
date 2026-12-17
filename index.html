@@ -2983,30 +2983,60 @@
       <div class="section-divider"><span class="section-toggle">▼</span></div>
       <h2>Evergreens · Estabilidade × Volume</h2>
     </div>
-    <p class="section-desc">Bolhas: X = Visualizações Mensais (Mediana pós-pico), Y = Instabilidade (CV), tamanho ∝ Meses Ativos. Linha tracejada em CV = 1,0. Barras: Top 10 por mediana (maior → menor).</p>
-    <p class="evergreen-hint">Filtro de data do painel = <b>data de publicação</b> (quais vídeos entram). Gráficos de histórico usam os <b>meses de views</b> desses vídeos.</p>
+    <p class="section-desc">Bolhas: X = Visualizações Mensais (Mediana pós-pico), Y = Instabilidade (CV), tamanho ∝ Meses Ativos. Linha tracejada em CV = 1,0. Barras: Top 10 (mediana ou views do mês selecionado).</p>
+    <p class="evergreen-hint">Filtro de data do painel = <b>mês de views</b>. Clique em um mês no gráfico Catálogo para filtrar os demais visuais; use o badge para limpar.</p>
     <div class="evergreen-charts-grid">
       <div class="chart-card">
         <div class="chart-title">Visualizações Mensais (Mediana) × Instabilidade (CV)</div>
         <div class="chart-wrap" style="height:360px;"><canvas id="chartEvergreenScatter"></canvas></div>
       </div>
       <div class="chart-card">
-        <div class="chart-title">Top 10 · Median Views</div>
+        <div class="chart-title" id="egTop10Title">Top 10 · Median Views</div>
         <div class="chart-wrap" style="height:360px;"><canvas id="chartEvergreenTop10"></canvas></div>
       </div>
     </div>
 
     <div class="evergreen-block">
-      <div class="chart-card wide">
+      <div class="chart-card wide eg-keep-month" id="egCatalogCard">
         <div class="evergreen-card-head">
           <div class="chart-title">Catálogo vs. Lançamentos</div>
-          <div class="topn-toggle" role="group" aria-label="Modo Catálogo">
-            <button type="button" class="toggle-btn active" id="btnEgCatalogAbs" onclick="setEvergreenCatalogMode('abs')">Views Absolutas</button>
-            <button type="button" class="toggle-btn" id="btnEgCatalogPct" onclick="setEvergreenCatalogMode('pct')">% Participação (100%)</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div id="egMonthBadge" class="dash-period-badge" aria-live="polite">
+              <span id="egMonthBadgeText">Mês: —</span>
+              <button type="button" onclick="clearEvergreenViewMonth()" title="Limpar mês" aria-label="Limpar mês">×</button>
+            </div>
+            <div class="topn-toggle" role="group" aria-label="Modo Catálogo">
+              <button type="button" class="toggle-btn active" id="btnEgCatalogAbs" onclick="setEvergreenCatalogMode('abs')">Views Absolutas</button>
+              <button type="button" class="toggle-btn" id="btnEgCatalogPct" onclick="setEvergreenCatalogMode('pct')">% Participação (100%)</button>
+            </div>
           </div>
         </div>
-        <p class="evergreen-hint">Piso de audiência passiva (Catálogo: ≥3 meses após publicação) vs. hype de lançamentos (&lt;3 meses).</p>
+        <p class="evergreen-hint">Piso de audiência passiva (Catálogo: ≥3 meses após publicação) vs. hype de lançamentos (&lt;3 meses). Clique no mês para filtrar a aba.</p>
         <div class="chart-wrap" style="height:320px;"><canvas id="chartEvergreenCatalog"></canvas></div>
+      </div>
+    </div>
+
+    <div class="evergreen-block" id="egMonthVideosBlock" hidden>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <h3 id="egMonthVideosTitle">Views no mês</h3>
+          <span class="chart-badge" id="egMonthVideosCount"></span>
+        </div>
+        <p class="evergreen-hint" style="padding:0 20px 10px;">Vídeos que geraram views no mês selecionado (ou no intervalo de datas do filtro).</p>
+        <div class="table-wrap">
+          <table class="data-table" id="egMonthVideosTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-egmcol="title" onclick="sortEvergreenMonthVideos('title')">Vídeo</th>
+                <th class="sortable" data-egmcol="categoria" onclick="sortEvergreenMonthVideos('categoria')">Categoria</th>
+                <th class="sortable" data-egmcol="creator" onclick="sortEvergreenMonthVideos('creator')">Criador</th>
+                <th class="sortable" data-egmcol="monthViews" onclick="sortEvergreenMonthVideos('monthViews')" style="text-align:right;">Views no período</th>
+                <th class="sortable" data-egmcol="median" onclick="sortEvergreenMonthVideos('median')" style="text-align:right;">Mediana Histórica</th>
+              </tr>
+            </thead>
+            <tbody id="egMonthVideosBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -3637,6 +3667,12 @@ let evergreenCatalogMode = 'abs';   // 'abs' | 'pct'
 let evergreenTrendFilter = 'all';  // 'all' | 'up' | 'down'
 let evergreenEffSort = { col: 'medianPost', dir: 'desc' };
 let evergreenTrendSort = { col: 'absDev', dir: 'desc' };
+let evergreenMonthVideosSort = { col: 'monthViews', dir: 'desc' };
+/** Clique no Catálogo: YYYY-MM ou null — filtra demais visuais da aba */
+let evergreenViewMonthKey = null;
+let _egMonthClickGuard = false;
+/** Vídeos após filtros de dimensão (sem data/mês) — para o gráfico Catálogo */
+let evergreenBaseVideos = [];
 
 // Dashboard temporal period filter (click on Evolução Temporal)
 let dashboardTemporalPeriodKey = null;   // week key (semana) or YYYY-MM
@@ -5604,43 +5640,162 @@ function findAllDataByTitle(title) {
   return (allData || []).find(r => normalizeTitleKey(r.title) === key) || null;
 }
 
+function toYearMonth(v) {
+  if (!v) return '';
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}/.test(s)) return s.slice(0, 7);
+  return '';
+}
+
+function getEvergreenViewDateRange() {
+  return {
+    startYm: toYearMonth(mainDateStart),
+    endYm: toYearMonth(mainDateEnd),
+  };
+}
+
+function getEvergreenMonthsForVideo(r) {
+  if (r.videoId && evergreenMonthlyById.has(r.videoId)) {
+    return evergreenMonthlyById.get(r.videoId) || [];
+  }
+  const key = normalizeTitleKey(r.title);
+  return allEvergreenMonthly
+    .filter(m => normalizeTitleKey(m.title) === key)
+    .map(m => ({ dateKey: m.dateKey, views: m.views }))
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+}
+
+function sumEvergreenViewsInScope(r, startYm, endYm, monthKey) {
+  const months = getEvergreenMonthsForVideo(r);
+  let sum = 0;
+  let hit = false;
+  months.forEach(m => {
+    if (monthKey && m.dateKey !== monthKey) return;
+    if (!monthKey) {
+      if (startYm && m.dateKey < startYm) return;
+      if (endYm && m.dateKey > endYm) return;
+    }
+    sum += m.views || 0;
+    hit = true;
+  });
+  return hit ? sum : null;
+}
+
+function videoHasEvergreenViewsInScope(r, startYm, endYm, monthKey) {
+  return sumEvergreenViewsInScope(r, startYm, endYm, monthKey) != null;
+}
+
+function passesEvergreenDimFilters(r) {
+  if (!creatorAllSelected) {
+    if (selectedCreators.size === 0) return false;
+    if (![...selectedCreators].some(c => creatorsMatch(c, r.creator))) return false;
+  }
+  if (!catAllSelected && selectedCats.size > 0 && !selectedCats.has(r.categoria || '(Sem categoria)')) return false;
+  if (!titleAllSelected && selectedTitles.size > 0 && !selectedTitles.has(r.title)) return false;
+  if (!statusAllSelected && selectedStatuses.size > 0) {
+    const joined = findAllDataByTitle(r.title);
+    if (!joined) return false;
+    if (!selectedStatuses.has(getFeedbackStatus(joined))) return false;
+  }
+  return Number.isFinite(r.medianViews) && Number.isFinite(r.cv);
+}
+
 function applyEvergreenFilters() {
   if (!evergreenLoaded || evergreenLoadError) {
+    evergreenBaseVideos = [];
     filteredEvergreen = [];
     return;
   }
   if (baseVelhoTipo === 'shorts') {
+    evergreenBaseVideos = [];
     filteredEvergreen = [];
     return;
   }
-  const dateStart = mainDateStart || '';
-  const dateEnd = mainDateEnd || '';
-  filteredEvergreen = allEvergreenData.filter(r => {
-    if (!creatorAllSelected) {
-      if (selectedCreators.size === 0) return false;
-      if (![...selectedCreators].some(c => creatorsMatch(c, r.creator))) return false;
+  const { startYm, endYm } = getEvergreenViewDateRange();
+  // Se o mês clicado saiu do range do filtro de data, limpa
+  if (evergreenViewMonthKey) {
+    if ((startYm && evergreenViewMonthKey < startYm) || (endYm && evergreenViewMonthKey > endYm)) {
+      evergreenViewMonthKey = null;
     }
-    if (!catAllSelected && selectedCats.size > 0 && !selectedCats.has(r.categoria || '(Sem categoria)')) return false;
-    if (dateStart && r.dataPublicacao && r.dataPublicacao < dateStart) return false;
-    if (dateEnd && r.dataPublicacao && r.dataPublicacao > dateEnd) return false;
-    if (!titleAllSelected && selectedTitles.size > 0 && !selectedTitles.has(r.title)) return false;
-    if (!statusAllSelected && selectedStatuses.size > 0) {
-      const joined = findAllDataByTitle(r.title);
-      if (!joined) return false;
-      if (!selectedStatuses.has(getFeedbackStatus(joined))) return false;
-    }
-    return Number.isFinite(r.medianViews) && Number.isFinite(r.cv);
+  }
+  const monthKey = evergreenViewMonthKey || null;
+
+  evergreenBaseVideos = allEvergreenData.filter(passesEvergreenDimFilters);
+
+  filteredEvergreen = evergreenBaseVideos
+    .filter(r => videoHasEvergreenViewsInScope(r, startYm, endYm, monthKey))
+    .map(r => {
+      const monthViews = sumEvergreenViewsInScope(r, startYm, endYm, monthKey);
+      return { ...r, monthViews: monthViews == null ? 0 : monthViews };
+    });
+}
+
+/** Mensal para Catálogo: vídeos base (sem clique de mês); eixo X cortado pelo filtro de data */
+function getCatalogEvergreenMonthly() {
+  if (!evergreenBaseVideos.length || !allEvergreenMonthly.length) return [];
+  const ids = new Set(evergreenBaseVideos.map(r => r.videoId).filter(Boolean));
+  const titles = new Set(evergreenBaseVideos.map(r => normalizeTitleKey(r.title)));
+  const { startYm, endYm } = getEvergreenViewDateRange();
+  return allEvergreenMonthly.filter(m => {
+    const okVideo = (m.videoId && ids.has(m.videoId)) || titles.has(normalizeTitleKey(m.title));
+    if (!okVideo) return false;
+    if (startYm && m.dateKey < startYm) return false;
+    if (endYm && m.dateKey > endYm) return false;
+    return true;
   });
 }
 
-/** Linhas mensais dos vídeos filtrados (join por Video ID, fallback título) */
+/** Mensal alinhado aos vídeos filtrados (inclui mês clicado / range) */
 function getFilteredEvergreenMonthly() {
   if (!filteredEvergreen.length || !allEvergreenMonthly.length) return [];
   const ids = new Set(filteredEvergreen.map(r => r.videoId).filter(Boolean));
   const titles = new Set(filteredEvergreen.map(r => normalizeTitleKey(r.title)));
-  return allEvergreenMonthly.filter(m =>
-    (m.videoId && ids.has(m.videoId)) || titles.has(normalizeTitleKey(m.title))
-  );
+  const { startYm, endYm } = getEvergreenViewDateRange();
+  const monthKey = evergreenViewMonthKey || null;
+  return allEvergreenMonthly.filter(m => {
+    const okVideo = (m.videoId && ids.has(m.videoId)) || titles.has(normalizeTitleKey(m.title));
+    if (!okVideo) return false;
+    if (monthKey) return m.dateKey === monthKey;
+    if (startYm && m.dateKey < startYm) return false;
+    if (endYm && m.dateKey > endYm) return false;
+    return true;
+  });
+}
+
+function formatEvergreenMonthLabel(ym) {
+  if (!ym || ym.length < 7) return '—';
+  const nomes = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const mi = parseInt(ym.slice(5, 7), 10) - 1;
+  return `${nomes[mi] || ym.slice(5, 7)}/${ym.slice(0, 4)}`;
+}
+
+function updateEvergreenMonthBadge() {
+  const badge = document.getElementById('egMonthBadge');
+  const text = document.getElementById('egMonthBadgeText');
+  if (text) {
+    text.textContent = evergreenViewMonthKey
+      ? `Mês: ${formatEvergreenMonthLabel(evergreenViewMonthKey)}`
+      : 'Mês: —';
+  }
+  if (badge) badge.classList.toggle('visible', !!evergreenViewMonthKey);
+}
+
+function setEvergreenViewMonth(key) {
+  const next = key && /^\d{4}-\d{2}$/.test(key) ? key : null;
+  if (evergreenViewMonthKey === next) evergreenViewMonthKey = null;
+  else evergreenViewMonthKey = next;
+  updateEvergreenMonthBadge();
+  renderEvergreenDashboard();
+}
+
+function clearEvergreenViewMonth(skipRender) {
+  if (!evergreenViewMonthKey) {
+    updateEvergreenMonthBadge();
+    return;
+  }
+  evergreenViewMonthKey = null;
+  updateEvergreenMonthBadge();
+  if (!skipRender) renderEvergreenDashboard();
 }
 
 function evergreenEligibleRows(minMeses = 3) {
@@ -5702,9 +5857,11 @@ function renderEvergreenDashboard() {
   statusEl.hidden = true;
   dashEl.hidden = false;
   applyEvergreenFilters();
+  updateEvergreenMonthBadge();
   try { renderEvergreenScatter(); } catch (e) { console.error('renderEvergreenScatter:', e.message); }
   try { renderEvergreenTop10(); } catch (e) { console.error('renderEvergreenTop10:', e.message); }
   try { renderEvergreenCatalog(); } catch (e) { console.error('renderEvergreenCatalog:', e.message); }
+  try { renderEvergreenMonthVideosTable(); } catch (e) { console.error('renderEvergreenMonthVideosTable:', e.message); }
   try { renderEvergreenEffTable(); } catch (e) { console.error('renderEvergreenEffTable:', e.message); }
   try { renderEvergreenTrendTable(); } catch (e) { console.error('renderEvergreenTrendTable:', e.message); }
 }
@@ -5843,22 +6000,30 @@ function renderEvergreenTop10() {
     chartInstances['chartEvergreenTop10'].destroy();
     delete chartInstances['chartEvergreenTop10'];
   }
-  // Chart.js indexAxis:'y' — primeiro item no TOPO → ordem decrescente sem reverse
+  const byMonth = !!evergreenViewMonthKey;
+  const titleEl = document.getElementById('egTop10Title');
+  if (titleEl) {
+    titleEl.textContent = byMonth
+      ? `Top 10 · Views · ${formatEvergreenMonthLabel(evergreenViewMonthKey)}`
+      : 'Top 10 · Median Views';
+  }
+  const valueOf = r => byMonth ? (r.monthViews || 0) : r.medianViews;
   const top = [...filteredEvergreen]
-    .filter(r => Number.isFinite(r.medianViews))
-    .sort((a, b) => b.medianViews - a.medianViews)
+    .filter(r => Number.isFinite(valueOf(r)))
+    .sort((a, b) => valueOf(b) - valueOf(a))
     .slice(0, 10);
   const ct = getChartTheme();
   const labels = top.map(r => truncateTitle(r.title, 36));
-  const values = top.map(r => r.medianViews);
+  const values = top.map(r => valueOf(r));
   const colors = top.map(r => getCategoryColor(r.categoria) + 'cc');
+  const metricLabel = byMonth ? 'Views no mês' : 'Mediana';
 
   chartInstances['chartEvergreenTop10'] = new Chart(el, {
     type: 'bar',
     data: {
       labels,
       datasets: [{
-        label: 'Median Views',
+        label: metricLabel,
         data: values,
         backgroundColor: colors,
         borderColor: colors.map(c => String(c).replace(/cc$/i, '')),
@@ -5878,7 +6043,7 @@ function renderEvergreenTop10() {
           ...chartTooltipTheme(),
           callbacks: {
             title: ctx => top[ctx[0].dataIndex]?.title || '',
-            label: ctx => ` Mediana: ${fmtNum(Math.round(ctx.parsed.x))}`,
+            label: ctx => ` ${metricLabel}: ${fmtNum(Math.round(ctx.parsed.x))}`,
           }
         },
       },
@@ -5923,7 +6088,8 @@ function renderEvergreenCatalog() {
     chartInstances['chartEvergreenCatalog'].destroy();
     delete chartInstances['chartEvergreenCatalog'];
   }
-  const monthly = getFilteredEvergreenMonthly();
+  // Catálogo usa base dimensional + range de datas (mês de view), sem o clique — para manter a série visível
+  const monthly = getCatalogEvergreenMonthly();
   const byMonth = new Map(); // dateKey → { cat, hyp }
   monthly.forEach(m => {
     const map = mesesAposPublicacao(m.dataPublicacao, m.dateKey);
@@ -5940,6 +6106,7 @@ function renderEvergreenCatalog() {
   const isPct = evergreenCatalogMode === 'pct';
   const catData = isPct ? catVals.map((v, i) => totals[i] ? (v / totals[i]) * 100 : 0) : catVals;
   const hypData = isPct ? hypVals.map((v, i) => totals[i] ? (v / totals[i]) * 100 : 0) : hypVals;
+  const selIdx = evergreenViewMonthKey ? labels.indexOf(evergreenViewMonthKey) : -1;
 
   const ct = getChartTheme();
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00A8C4';
@@ -5951,6 +6118,9 @@ function renderEvergreenCatalog() {
     const mi = parseInt(m, 10) - 1;
     return `${nomes[mi] || m}/${String(y).slice(2)}`;
   };
+
+  const pointRadiusFor = labels.map((_, i) => (i === selIdx ? 5 : 0));
+  const pointBgFor = labels.map((_, i) => (i === selIdx ? accent : 'transparent'));
 
   chartInstances['chartEvergreenCatalog'] = new Chart(el, {
     type: 'line',
@@ -5965,8 +6135,9 @@ function renderEvergreenCatalog() {
           borderColor: accent,
           backgroundColor: colorMixSafe(accent, 0.45),
           borderWidth: 1.5,
-          pointRadius: 0,
-          pointHoverRadius: 4,
+          pointRadius: pointRadiusFor,
+          pointHoverRadius: 5,
+          pointBackgroundColor: pointBgFor,
           tension: 0.25,
         },
         {
@@ -5977,8 +6148,9 @@ function renderEvergreenCatalog() {
           borderColor: '#94a3b8',
           backgroundColor: secondary,
           borderWidth: 1.5,
-          pointRadius: 0,
-          pointHoverRadius: 4,
+          pointRadius: pointRadiusFor,
+          pointHoverRadius: 5,
+          pointBackgroundColor: pointBgFor,
           tension: 0.25,
         },
       ]
@@ -5988,6 +6160,20 @@ function renderEvergreenCatalog() {
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       animation: { duration: 280 },
+      onClick: (evt, elements, chart) => {
+        _egMonthClickGuard = true;
+        setTimeout(() => { _egMonthClickGuard = false; }, 0);
+        let idx = elements && elements.length ? elements[0].index : -1;
+        if (idx < 0 && chart) {
+          const pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, true);
+          if (pts && pts.length) idx = pts[0].index;
+        }
+        if (idx < 0 || !labels[idx]) {
+          if (evergreenViewMonthKey) clearEvergreenViewMonth();
+          return;
+        }
+        setEvergreenViewMonth(labels[idx]);
+      },
       plugins: {
         legend: {
           display: true,
@@ -6010,12 +6196,15 @@ function renderEvergreenCatalog() {
               const cat = catVals[i];
               const hyp = hypVals[i];
               const pctCat = total ? cat / total : 0;
-              return [
+              const tip = [
                 ` Total: ${fmtNum(Math.round(total))}`,
                 ` Catálogo: ${fmtNum(Math.round(cat))}`,
                 ` Lançamentos: ${fmtNum(Math.round(hyp))}`,
                 ` % Catálogo: ${fmtPctBR(pctCat)}`,
               ];
+              if (labels[i] === evergreenViewMonthKey) tip.push(' (filtrado — clique p/ limpar)');
+              else tip.push(' Clique para filtrar a aba');
+              return tip;
             }
           }
         }
@@ -6023,7 +6212,13 @@ function renderEvergreenCatalog() {
       scales: {
         x: {
           stacked: true,
-          ticks: { font: { size: 9 }, color: ct.tick, maxRotation: 0, autoSkip: true, maxTicksLimit: 14 },
+          ticks: {
+            color: ctx => (ctx.index === selIdx ? accent : ct.tick),
+            font: ctx => ({ size: 9, weight: ctx.index === selIdx ? '700' : '400' }),
+            maxRotation: 0,
+            autoSkip: true,
+            maxTicksLimit: 14,
+          },
           grid: { color: ct.grid },
         },
         y: {
@@ -6046,6 +6241,87 @@ function renderEvergreenCatalog() {
       }
     }
   });
+}
+
+function sortEvergreenMonthVideos(col) {
+  if (evergreenMonthVideosSort.col === col) {
+    evergreenMonthVideosSort.dir = evergreenMonthVideosSort.dir === 'desc' ? 'asc' : 'desc';
+  } else {
+    evergreenMonthVideosSort = {
+      col,
+      dir: col === 'title' || col === 'categoria' || col === 'creator' ? 'asc' : 'desc',
+    };
+  }
+  renderEvergreenMonthVideosTable();
+}
+
+function renderEvergreenMonthVideosTable() {
+  const block = document.getElementById('egMonthVideosBlock');
+  const tbody = document.getElementById('egMonthVideosBody');
+  const titleEl = document.getElementById('egMonthVideosTitle');
+  const countEl = document.getElementById('egMonthVideosCount');
+  if (!block || !tbody) return;
+
+  const { startYm, endYm } = getEvergreenViewDateRange();
+  const hasRange = !!(startYm || endYm);
+  const hasMonth = !!evergreenViewMonthKey;
+  // Mostra tabela quando há mês clicado OU intervalo de datas ativo
+  const show = hasMonth || hasRange;
+  block.hidden = !show;
+  if (!show) {
+    tbody.innerHTML = '';
+    return;
+  }
+
+  if (titleEl) {
+    titleEl.textContent = hasMonth
+      ? `Views · ${formatEvergreenMonthLabel(evergreenViewMonthKey)}`
+      : 'Views no intervalo de datas';
+  }
+  if (countEl) countEl.textContent = `${filteredEvergreen.length} vídeo(s)`;
+
+  const rows = [...filteredEvergreen];
+  const { col, dir } = evergreenMonthVideosSort;
+  const mul = dir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    const map = {
+      title: a.title, categoria: a.categoria, creator: a.creator,
+      monthViews: a.monthViews, median: a.medianViews,
+    };
+    const mapB = {
+      title: b.title, categoria: b.categoria, creator: b.creator,
+      monthViews: b.monthViews, median: b.medianViews,
+    };
+    const va = map[col], vb = mapB[col];
+    if (typeof va === 'string' || typeof vb === 'string') {
+      return mul * String(va || '').localeCompare(String(vb || ''), 'pt-BR');
+    }
+    const na = Number.isFinite(va) ? va : -Infinity;
+    const nb = Number.isFinite(vb) ? vb : -Infinity;
+    return mul * (na - nb);
+  });
+
+  document.querySelectorAll('#egMonthVideosTable th.sortable').forEach(th => {
+    const c = th.getAttribute('data-egmcol');
+    th.textContent = th.textContent.replace(/\s*[↑↓]$/, '');
+    if (c === col) th.textContent += dir === 'asc' ? ' ↑' : ' ↓';
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="padding:16px;color:var(--gray-500);text-align:center;">Nenhum vídeo com views neste período.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    const color = getCategoryColor(r.categoria);
+    return `<tr>
+      <td style="padding:8px 10px;max-width:280px;" title="${escHtml(r.title)}">${escHtml(truncateTitle(r.title, 52))}</td>
+      <td style="padding:8px 10px;"><span class="eg-cat-swatch" style="background:${color}"></span>${escHtml(r.categoria)}</td>
+      <td style="padding:8px 10px;">${escHtml(r.creator || '—')}</td>
+      <td style="padding:8px 10px;text-align:right;font-weight:700;">${fmtNum(Math.round(r.monthViews || 0))}</td>
+      <td style="padding:8px 10px;text-align:right;">${Number.isFinite(r.medianViews) ? fmtNum(Math.round(r.medianViews)) : '—'}</td>
+    </tr>`;
+  }).join('');
 }
 
 function renderEvergreenEffTable() {
@@ -7879,6 +8155,7 @@ function clearFilters() {
   statusAllSelected = true;
   forceWeekAllSelected();
   clearDashboardTemporalPeriod(true);
+  clearEvergreenViewMonth(true);
   updateCatInput();
   if (typeof updateTitleInput === 'function') {
     try { updateTitleInput(); } catch (e) {}
