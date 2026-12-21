@@ -2190,10 +2190,10 @@
   .ff-sep { stroke: var(--surface-border); stroke-width: 1; }
   .ff-empty { color: var(--gray-400); padding: 12px; font-size: 12px; }
 
-  /* Feedbacks — status + Postagens (treemap) lado a lado */
+  /* Feedbacks — status + Postagens (treemap) 50/50 */
   .fb-top-row {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
     margin-bottom: 16px;
     align-items: stretch;
@@ -2221,46 +2221,50 @@
   .fb-treemap {
     position: relative;
     flex: 1;
-    min-height: 220px;
-    height: 240px;
+    min-height: 280px;
+    height: 300px;
     border-radius: 12px;
     overflow: hidden;
-    background: var(--gray-50);
+    background: transparent;
   }
-  [data-theme="dark"] .fb-treemap { background: color-mix(in srgb, var(--surface-card) 80%, #000); }
   .fb-tm-cell {
     position: absolute;
     box-sizing: border-box;
-    padding: 2px;
+    padding: 3px;
     cursor: pointer;
     border: none;
     background: transparent;
-    text-align: left;
+    text-align: center;
   }
   .fb-tm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .fb-tm-inner {
     width: 100%; height: 100%;
-    border-radius: 10px;
-    padding: 8px 10px;
-    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    border-radius: 12px;
+    padding: 8px 9px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
     box-sizing: border-box;
-    transition: filter .15s, transform .15s, opacity .15s;
+    transition: filter .15s, box-shadow .15s, opacity .15s;
     overflow: hidden;
   }
-  .fb-tm-cell:hover .fb-tm-inner { filter: brightness(1.06); transform: scale(0.985); }
-  .fb-tm-cell.active .fb-tm-inner {
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 55%, transparent);
-    filter: brightness(1.08);
+  .fb-tm-cell:hover .fb-tm-inner {
+    filter: brightness(1.07);
+    box-shadow: 0 4px 14px rgba(0,0,0,.18);
   }
-  .fb-tm-cell.dim { opacity: .38; }
+  .fb-tm-cell.active .fb-tm-inner {
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 4px 14px rgba(0,0,0,.2);
+    filter: brightness(1.1);
+  }
+  .fb-tm-cell.dim { opacity: .4; }
   .fb-tm-name {
     font-size: 12px; font-weight: 800; line-height: 1.2;
     color: rgba(15, 23, 42, 0.92);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 100%;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    overflow: hidden; word-break: break-word;
   }
   .fb-tm-meta {
-    font-size: 11px; font-weight: 700; color: rgba(15, 23, 42, 0.72);
-    font-variant-numeric: tabular-nums;
+    font-size: 11px; font-weight: 700; color: rgba(15, 23, 42, 0.7);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .fb-tm-empty {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -10573,69 +10577,57 @@ function toggleFeedbackStatusFromChart(status) {
   setFeedbackStatusSel(feedbackStatusSel === status ? '' : status);
 }
 
-/** Layout squarify (Bruls) para treemap HTML */
+/**
+ * Treemap mosaico (estilo referência): particionamento recursivo
+ * alternando corte vertical/horizontal pelo eixo mais longo.
+ */
 function squarifyLayout(items, x0, y0, w, h) {
   if (!items.length || w <= 0 || h <= 0) return [];
   const total = items.reduce((s, it) => s + it.value, 0);
   if (!(total > 0)) return [];
+
+  const nodes = items.map(it => ({ ...it }));
   const out = [];
-  let x = x0, y = y0, width = w, height = h;
-  let rest = items.slice();
 
-  const worst = (row, len) => {
-    if (!row.length || !(len > 0)) return Infinity;
-    const s = row.reduce((a, b) => a + b.value, 0);
-    let min = Infinity, max = -Infinity;
-    row.forEach(r => { min = Math.min(min, r.value); max = Math.max(max, r.value); });
-    const s2 = s * s;
-    const len2 = len * len;
-    return Math.max((len2 * max) / s2, s2 / (len2 * min));
-  };
-
-  const layoutRow = (row, horizontal) => {
-    const s = row.reduce((a, b) => a + b.value, 0);
-    if (horizontal) {
-      const rowH = height * (s / totalRemaining());
-      let cx = x;
-      row.forEach(it => {
-        const cw = width * (it.value / s);
-        out.push({ ...it, x: cx, y, w: cw, h: rowH });
-        cx += cw;
-      });
-      y += rowH;
-      height -= rowH;
-    } else {
-      const rowW = width * (s / totalRemaining());
-      let cy = y;
-      row.forEach(it => {
-        const ch = height * (it.value / s);
-        out.push({ ...it, x, y: cy, w: rowW, h: ch });
-        cy += ch;
-      });
-      x += rowW;
-      width -= rowW;
+  function splitIndex(list) {
+    const sum = list.reduce((s, it) => s + it.value, 0);
+    let acc = 0;
+    let idx = 1;
+    for (let i = 0; i < list.length; i++) {
+      acc += list[i].value;
+      idx = i + 1;
+      if (acc >= sum * 0.5) break;
     }
-  };
-
-  let placedSum = 0;
-  const totalRemaining = () => Math.max(total - placedSum, 1e-9);
-
-  while (rest.length) {
-    const horizontal = width >= height;
-    const len = horizontal ? width : height;
-    const row = [rest[0]];
-    rest = rest.slice(1);
-    while (rest.length) {
-      const trial = row.concat([rest[0]]);
-      if (worst(trial, len) <= worst(row, len)) {
-        row.push(rest[0]);
-        rest = rest.slice(1);
-      } else break;
-    }
-    const rowSum = row.reduce((a, b) => a + b.value, 0);
-    layoutRow(row, horizontal);
-    placedSum += rowSum;
+    if (idx >= list.length) idx = list.length - 1;
+    if (idx < 1) idx = 1;
+    return idx;
   }
+
+  function layout(list, x, y, width, height) {
+    if (!list.length || width < 1 || height < 1) return;
+    if (list.length === 1) {
+      out.push({ ...list[0], x, y, w: width, h: height });
+      return;
+    }
+    const sum = list.reduce((s, it) => s + it.value, 0);
+    const idx = splitIndex(list);
+    const left = list.slice(0, idx);
+    const right = list.slice(idx);
+    const leftSum = left.reduce((s, it) => s + it.value, 0);
+    const ratio = leftSum / sum;
+
+    if (width >= height) {
+      const w1 = Math.max(1, width * ratio);
+      layout(left, x, y, w1, height);
+      layout(right, x + w1, y, Math.max(1, width - w1), height);
+    } else {
+      const h1 = Math.max(1, height * ratio);
+      layout(left, x, y, width, h1);
+      layout(right, x, y + h1, width, Math.max(1, height - h1));
+    }
+  }
+
+  layout(nodes, x0, y0, w, h);
   return out;
 }
 
@@ -10693,27 +10685,33 @@ function renderFeedbackPostagensTreemap() {
     return;
   }
 
-  const W = Math.max(wrap.clientWidth || 320, 200);
-  const H = Math.max(wrap.clientHeight || 240, 180);
-  const layout = squarifyLayout(items, 0, 0, W, H);
-  const active = feedbackCategorySel;
+  const paint = () => {
+    const W = Math.max(wrap.clientWidth || 360, 240);
+    const H = Math.max(wrap.clientHeight || 300, 260);
+    const layout = squarifyLayout(items, 0, 0, W, H);
+    const active = feedbackCategorySel;
 
-  wrap.innerHTML = layout.map(cell => {
-    const pct = total ? (cell.value / total) * 100 : 0;
-    const pctTxt = (pct > 0 && pct < 10 ? pct.toFixed(1) : Math.round(pct).toString()) + '%';
-    const bg = lightenHex(cell.color, 0.42);
-    const showMeta = cell.w >= 56 && cell.h >= 42;
-    const showName = cell.w >= 48 && cell.h >= 28;
-    const state = active ? (active === cell.name ? ' active' : ' dim') : '';
-    const safeName = escHtml(cell.name);
-    const enc = encodeURIComponent(cell.name);
-    return `<button type="button" class="fb-tm-cell${state}" style="left:${cell.x}px;top:${cell.y}px;width:${cell.w}px;height:${cell.h}px;" onclick="toggleFeedbackCategoryFromTreemap(decodeURIComponent('${enc}'))" title="${safeName}: ${cell.value} (${pctTxt})">
-      <span class="fb-tm-inner" style="background:${bg};">
-        ${showName ? `<span class="fb-tm-name">${safeName}</span>` : ''}
-        ${showMeta ? `<span class="fb-tm-meta">${cell.value.toLocaleString('pt-BR')} · ${pctTxt}</span>` : ''}
-      </span>
-    </button>`;
-  }).join('');
+    wrap.innerHTML = layout.map(cell => {
+      const pct = total ? (cell.value / total) * 100 : 0;
+      const pctTxt = (pct > 0 && pct < 10 ? pct.toFixed(1) : Math.round(pct).toString()) + '%';
+      const bg = lightenHex(cell.color, 0.45);
+      const showMeta = cell.w >= 64 && cell.h >= 48;
+      const showName = cell.w >= 52 && cell.h >= 32;
+      const nameSize = cell.w >= 140 ? 13 : cell.w >= 90 ? 12 : 11;
+      const state = active ? (active === cell.name ? ' active' : ' dim') : '';
+      const safeName = escHtml(cell.name);
+      const enc = encodeURIComponent(cell.name);
+      return `<button type="button" class="fb-tm-cell${state}" style="left:${cell.x}px;top:${cell.y}px;width:${cell.w}px;height:${cell.h}px;" onclick="toggleFeedbackCategoryFromTreemap(decodeURIComponent('${enc}'))" title="${safeName}: ${cell.value} (${pctTxt})">
+        <span class="fb-tm-inner" style="background:${bg};">
+          ${showName ? `<span class="fb-tm-name" style="font-size:${nameSize}px;">${safeName}</span>` : ''}
+          ${showMeta ? `<span class="fb-tm-meta">${cell.value.toLocaleString('pt-BR')} · ${pctTxt}</span>` : ''}
+        </span>
+      </button>`;
+    }).join('');
+  };
+
+  // Garante medição com a coluna já em 50% da largura
+  requestAnimationFrame(paint);
 }
 
 // ── TEMPORAL METRIC SELECTOR ──────────────────────────────────────────────────
