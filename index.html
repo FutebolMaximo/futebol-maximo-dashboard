@@ -2058,7 +2058,25 @@
     padding: 12px 14px 10px; border-bottom: 1px solid var(--surface-border);
     font-size: 12px; font-weight: 700; color: var(--gray-700);
   }
+  .dv-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .dv-head-hint { font-size: 10.5px; font-weight: 500; color: var(--gray-500); }
+  .dv-sort {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-left: auto; flex-shrink: 0;
+  }
+  .dv-sort-btn {
+    display: inline-flex; align-items: center; gap: 3px;
+    height: 24px; padding: 0 8px; border-radius: 6px;
+    border: 1px solid var(--surface-border); background: transparent;
+    font-size: 10px; font-weight: 700; color: var(--gray-500); cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .dv-sort-btn:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--surface-border)); }
+  .dv-sort-btn.active {
+    color: var(--accent); background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--surface-border));
+  }
+  .dv-sort-btn .dv-sort-ico { font-size: 11px; line-height: 1; opacity: .85; }
   /* ~4 rows visible (row = 59px thumb + 12px padding) */
   .dv-list {
     --dv-visible: calc(4 * 71px + 14px);
@@ -2172,8 +2190,20 @@
   .ff-sep { stroke: var(--surface-border); stroke-width: 1; }
   .ff-empty { color: var(--gray-400); padding: 12px; font-size: 12px; }
 
-  /* Feedbacks — % por status (capsule bars) */
-  .fb-status-card { margin-bottom: 16px; padding: 16px 20px 14px; }
+  /* Feedbacks — status + Postagens (treemap) lado a lado */
+  .fb-top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: stretch;
+  }
+  .fb-top-row.is-shorts { grid-template-columns: 1fr; }
+  .fb-top-row.is-shorts .fb-postagens-card { display: none; }
+  @media (max-width: 960px) {
+    .fb-top-row { grid-template-columns: 1fr; }
+  }
+  .fb-status-card { margin-bottom: 0; padding: 16px 20px 14px; display: flex; flex-direction: column; min-height: 0; }
   .fb-status-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .fb-status-sub { font-size: 11px; color: var(--gray-500); }
   .fb-status-head-right { display: flex; align-items: center; gap: 10px; }
@@ -2184,7 +2214,58 @@
   }
   .fb-status-clear:hover { border-color: var(--accent); }
   .fb-status-clear[hidden] { display: none; }
-  .fb-status-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; align-items: end; }
+  .fb-status-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; align-items: end; flex: 1; }
+  .fb-postagens-card { margin-bottom: 0; padding: 16px 20px 14px; display: flex; flex-direction: column; min-height: 0; }
+  .fb-postagens-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .fb-postagens-sub { font-size: 11px; color: var(--gray-500); }
+  .fb-treemap {
+    position: relative;
+    flex: 1;
+    min-height: 220px;
+    height: 240px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--gray-50);
+  }
+  [data-theme="dark"] .fb-treemap { background: color-mix(in srgb, var(--surface-card) 80%, #000); }
+  .fb-tm-cell {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 2px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    text-align: left;
+  }
+  .fb-tm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .fb-tm-inner {
+    width: 100%; height: 100%;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    box-sizing: border-box;
+    transition: filter .15s, transform .15s, opacity .15s;
+    overflow: hidden;
+  }
+  .fb-tm-cell:hover .fb-tm-inner { filter: brightness(1.06); transform: scale(0.985); }
+  .fb-tm-cell.active .fb-tm-inner {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 55%, transparent);
+    filter: brightness(1.08);
+  }
+  .fb-tm-cell.dim { opacity: .38; }
+  .fb-tm-name {
+    font-size: 12px; font-weight: 800; line-height: 1.2;
+    color: rgba(15, 23, 42, 0.92);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .fb-tm-meta {
+    font-size: 11px; font-weight: 700; color: rgba(15, 23, 42, 0.72);
+    font-variant-numeric: tabular-nums;
+  }
+  .fb-tm-empty {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--gray-500);
+  }
   .fb-bar {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
     background: none; border: none; padding: 8px 4px; border-radius: 14px;
@@ -2547,7 +2628,16 @@
     <section class="dash-block dash-videos">
       <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Vídeos</h2></div>
       <div class="chart-card dash-card dash-videos-card dash-keep-period">
-        <div class="dv-head"><span id="dashVideosCount">—</span><span class="dv-head-hint">Mais recentes primeiro</span></div>
+        <div class="dv-head">
+          <div class="dv-head-left">
+            <span id="dashVideosCount">—</span>
+            <span class="dv-head-hint" id="dashVideosSortHint">Mais recentes primeiro</span>
+          </div>
+          <div class="dv-sort" role="group" aria-label="Ordenar vídeos">
+            <button type="button" class="dv-sort-btn active" id="dvSortDate" onclick="setDashVideosSort('date')" title="Ordenar por data">Data <span class="dv-sort-ico" id="dvSortDateIco">↓</span></button>
+            <button type="button" class="dv-sort-btn" id="dvSortViews" onclick="setDashVideosSort('views')" title="Ordenar por views">Views <span class="dv-sort-ico" id="dvSortViewsIco">↓</span></button>
+          </div>
+        </div>
         <div class="dv-list" id="dashVideosList"></div>
       </div>
     </section>
@@ -2660,15 +2750,24 @@
 <div id="panelFeedbacks" class="main" style="display:none;">
 
   <div class="section-header" onclick="toggleSection(this)" data-collapsed="false"><div class="section-divider"><span class="section-toggle">▼</span></div><h2 id="feedbackSectionTitle">Feedback Automático · Long Form</h2></div>
-  <div class="chart-card fb-status-card">
-    <div class="fb-status-head">
-      <div class="chart-title" style="margin:0;">% de vídeos por status</div>
-      <div class="fb-status-head-right">
-        <span class="fb-status-sub" id="feedbackStatusChartSub">—</span>
-        <button type="button" id="feedbackStatusClear" class="fb-status-clear" onclick="setFeedbackStatusSel('')" hidden>Todos</button>
+  <div class="fb-top-row" id="fbTopRow">
+    <div class="chart-card fb-status-card">
+      <div class="fb-status-head">
+        <div class="chart-title" style="margin:0;">% de vídeos por status</div>
+        <div class="fb-status-head-right">
+          <span class="fb-status-sub" id="feedbackStatusChartSub">—</span>
+          <button type="button" id="feedbackStatusClear" class="fb-status-clear" onclick="clearFeedbackChartFilters()" hidden>Todos</button>
+        </div>
       </div>
+      <div class="fb-status-bars" id="feedbackStatusChart"></div>
     </div>
-    <div class="fb-status-bars" id="feedbackStatusChart"></div>
+    <div class="chart-card fb-postagens-card" id="fbPostagensCard">
+      <div class="fb-postagens-head">
+        <div class="chart-title" style="margin:0;">Postagens</div>
+        <span class="fb-postagens-sub" id="fbPostagensSub">Categorias no recorte</span>
+      </div>
+      <div class="fb-treemap" id="fbPostagensTreemap" aria-label="Treemap de postagens por categoria"></div>
+    </div>
   </div>
   <div class="table-card" style="margin-bottom:24px;">
     <div class="table-toolbar">
@@ -2840,7 +2939,16 @@
     <section class="dash-block dash-videos">
       <div class="section-header" onclick="toggleSection(this)" data-collapsed="true"><div class="section-divider"><span class="section-toggle">▼</span></div><h2>Shorts</h2></div>
       <div class="chart-card dash-card dash-videos-card dash-keep-period">
-        <div class="dv-head"><span id="sDashVideosCount">—</span><span class="dv-head-hint">Mais recentes primeiro</span></div>
+        <div class="dv-head">
+          <div class="dv-head-left">
+            <span id="sDashVideosCount">—</span>
+            <span class="dv-head-hint" id="sDashVideosSortHint">Mais recentes primeiro</span>
+          </div>
+          <div class="dv-sort" role="group" aria-label="Ordenar Shorts">
+            <button type="button" class="dv-sort-btn active" id="sDvSortDate" onclick="setDashVideosSort('date')" title="Ordenar por data">Data <span class="dv-sort-ico" id="sDvSortDateIco">↓</span></button>
+            <button type="button" class="dv-sort-btn" id="sDvSortViews" onclick="setDashVideosSort('views')" title="Ordenar por views">Views <span class="dv-sort-ico" id="sDvSortViewsIco">↓</span></button>
+          </div>
+        </div>
         <div class="dv-list" id="sDashVideosList"></div>
       </div>
     </section>
@@ -4206,11 +4314,14 @@ function setDashboardTemporalPeriod(key, mode) {
   if (dashboardTemporalPeriodKey === key && dashboardTemporalPeriodMode === nextMode) {
     dashboardTemporalPeriodKey = null;
     dashboardTemporalPeriodMode = null;
+    dashVideosSort = { col: 'date', dir: -1 }; // sem período → data desc
   } else {
     dashboardTemporalPeriodKey = key;
     dashboardTemporalPeriodMode = nextMode;
+    dashVideosSort = { col: 'views', dir: -1 }; // com período → views desc
   }
   updateDashPeriodBadge();
+  syncDashVideosSortUI();
   applyFilters();
 }
 
@@ -4221,7 +4332,9 @@ function clearDashboardTemporalPeriod(skipApply) {
   }
   dashboardTemporalPeriodKey = null;
   dashboardTemporalPeriodMode = null;
+  dashVideosSort = { col: 'date', dir: -1 };
   updateDashPeriodBadge();
+  syncDashVideosSortUI();
   if (!skipApply) applyFilters();
 }
 
@@ -8595,6 +8708,56 @@ function renderCharts() {
 // ── DASHBOARD · LISTA DE VÍDEOS ───────────────────────────────────────────────
 
 const DASH_VIDEOS_CHUNK = 120;
+/** Ordenação da lista Vídeos/Shorts: col 'date'|'views', dir 1 asc / -1 desc */
+let dashVideosSort = { col: 'date', dir: -1 };
+
+function setDashVideosSort(col) {
+  const next = col === 'views' ? 'views' : 'date';
+  if (dashVideosSort.col === next) dashVideosSort.dir *= -1;
+  else {
+    dashVideosSort.col = next;
+    dashVideosSort.dir = -1;
+  }
+  syncDashVideosSortUI();
+  const fmt = dashboardFormat === 'shorts' ? 'shorts' : 'longform';
+  renderDashVideos(fmt);
+}
+
+function syncDashVideosSortUI() {
+  const { col, dir } = dashVideosSort;
+  const arrow = dir === -1 ? '↓' : '↑';
+  const hint = col === 'views'
+    ? (dir === -1 ? 'Maior → menor views' : 'Menor → maior views')
+    : (dir === -1 ? 'Mais recentes primeiro' : 'Mais antigos primeiro');
+  [
+    ['dvSortDate', 'dvSortViews', 'dvSortDateIco', 'dvSortViewsIco', 'dashVideosSortHint'],
+    ['sDvSortDate', 'sDvSortViews', 'sDvSortDateIco', 'sDvSortViewsIco', 'sDashVideosSortHint'],
+  ].forEach(([dateBtn, viewsBtn, dateIco, viewsIco, hintId]) => {
+    const d = document.getElementById(dateBtn);
+    const v = document.getElementById(viewsBtn);
+    const di = document.getElementById(dateIco);
+    const vi = document.getElementById(viewsIco);
+    const h = document.getElementById(hintId);
+    if (d) d.classList.toggle('active', col === 'date');
+    if (v) v.classList.toggle('active', col === 'views');
+    if (di) di.textContent = col === 'date' ? arrow : '↓';
+    if (vi) vi.textContent = col === 'views' ? arrow : '↓';
+    if (h) h.textContent = hint;
+  });
+}
+
+function compareDashVideoRows(a, b) {
+  const { col, dir } = dashVideosSort;
+  if (col === 'views') {
+    const diff = (a.views || 0) - (b.views || 0);
+    if (diff) return dir * diff;
+    return dir * String(a.dataPublicacao || '').localeCompare(String(b.dataPublicacao || ''));
+  }
+  const diff = String(a.dataPublicacao || '').localeCompare(String(b.dataPublicacao || ''));
+  if (diff) return dir * diff;
+  return dir * ((a.views || 0) - (b.views || 0));
+}
+
 const dashVideosState = {
   longform: { listId: 'dashVideosList',  countId: 'dashVideosCount',  noun: 'vídeos', rows: [], shown: 0, observer: null },
   shorts:   { listId: 'sDashVideosList', countId: 'sDashVideosCount', noun: 'Shorts', rows: [], shown: 0, observer: null },
@@ -8624,8 +8787,8 @@ function renderDashVideos(format) {
   const list = document.getElementById(st.listId);
   if (!list) return;
   const src = format === 'shorts' ? filteredShorts : filteredLong;
-  st.rows = [...(src || [])].sort((a, b) =>
-    (b.dataPublicacao || '').localeCompare(a.dataPublicacao || '') || (b.views || 0) - (a.views || 0));
+  syncDashVideosSortUI();
+  st.rows = [...(src || [])].sort(compareDashVideoRows);
   st.shown = 0;
   if (st.observer) { st.observer.disconnect(); st.observer = null; }
   const countEl = document.getElementById(st.countId);
@@ -8670,7 +8833,7 @@ function appendDashVideosChunk(format) {
       <div class="dv-thumb">${thumb}</div>
       <div class="dv-body">
         <div class="dv-title">${title}</div>
-        <div class="dv-metrics">views: <span class="dv-metric"><b>${fmtNum(r.views)}</b></span><span class="dv-sep">|</span>outlier: <span class="dv-metric ${perf}"><b>${fmtOutlier(r.outlier)}</b></span><span class="dv-sep">|</span>Data: <span class="dv-metric"><b>${escHtml(fmtDashVideoDate(r.dataPublicacao))}</b></span></div>
+        <div class="dv-metrics">views: <span class="dv-metric ${perf}"><b>${fmtNum(r.views)}</b></span><span class="dv-sep">|</span>outlier: <span class="dv-metric ${perf}"><b>${fmtOutlier(r.outlier)}</b></span><span class="dv-sep">|</span>Data: <span class="dv-metric"><b>${escHtml(fmtDashVideoDate(r.dataPublicacao))}</b></span></div>
       </div>
     </${tag}>`;
   });
@@ -9076,16 +9239,34 @@ function classifyFeedbackRow(r) {
 
 /** Status selecionado no gráfico "% por status" ('' = todos). Filtra a tabela de feedbacks. */
 let feedbackStatusSel = '';
+/** Categoria selecionada no treemap Postagens ('' = todas). */
+let feedbackCategorySel = '';
 
 /** Descarta a seleção se o status não existir no modo atual (LF ↔ Shorts). */
 function syncFeedbackStatusFilterOptions() {
   const opts = isFeedbackShortsMode() ? FEEDBACK_STATUS_SHORTS : FEEDBACK_STATUS_LF;
   if (feedbackStatusSel && !opts.some(o => o.value === feedbackStatusSel)) feedbackStatusSel = '';
+  if (isFeedbackShortsMode()) feedbackCategorySel = '';
 }
 
 function setFeedbackStatusSel(status) {
   feedbackStatusSel = status || '';
   renderFeedbackTable();
+}
+
+function setFeedbackCategorySel(cat) {
+  feedbackCategorySel = cat || '';
+  renderFeedbackTable();
+}
+
+function clearFeedbackChartFilters() {
+  feedbackStatusSel = '';
+  feedbackCategorySel = '';
+  renderFeedbackTable();
+}
+
+function toggleFeedbackCategoryFromTreemap(cat) {
+  setFeedbackCategorySel(feedbackCategorySel === cat ? '' : cat);
 }
 
 function updateFeedbackSectionCopy() {
@@ -9135,13 +9316,19 @@ function renderFeedbackTable() {
   if (!bodyEl) return;
 
   updateFeedbackSectionCopy();
+  syncFeedbackStatusFilterOptions();
   renderFeedbackStatusChart();
+  renderFeedbackPostagensTreemap();
 
   const shorts = isFeedbackShortsMode();
   const d = getFeedbackSourceRows();
-  syncFeedbackStatusFilterOptions();
   const statusFilter = feedbackStatusSel;
+  const catFilter = feedbackCategorySel;
   const searchQ = ((document.getElementById('feedbackSearch') || {}).value || '').toLowerCase();
+  const topRow = document.getElementById('fbTopRow');
+  if (topRow) topRow.classList.toggle('is-shorts', shorts);
+  const clearBtn = document.getElementById('feedbackStatusClear');
+  if (clearBtn) clearBtn.hidden = !(statusFilter || catFilter);
 
   if (!d.length) {
     bodyEl.innerHTML = '';
@@ -9154,6 +9341,7 @@ function renderFeedbackTable() {
 
   let rows = d.map(r => ({ r, cls: classifyFeedbackRow(r) }));
   if (statusFilter) rows = rows.filter(({cls}) => cls.status === statusFilter);
+  if (catFilter) rows = rows.filter(({r}) => (r.categoria || '(Sem categoria)') === catFilter);
   if (searchQ) rows = rows.filter(({r}) =>
     r.title.toLowerCase().includes(searchQ) || (r.creator || '').toLowerCase().includes(searchQ)
   );
@@ -9227,9 +9415,15 @@ function renderFeedbackTable() {
       ? `${rows.length} Shorts · Escalar: Views ≥114K + (Gancho ≥71% ou Avg ≥80%) · Não Escalar: Views <114K com Gancho+Avg altos (ou tudo baixo)`
       : `${rows.length} vídeos · Escalar: Imp ≥500K · Views ≥49K · (Avg ≥40% ou Dur ≥6:00)`;
   }
-  if (title) title.textContent = shorts
-    ? `${rows.length} Shorts classificados`
-    : `${rows.length} vídeos classificados`;
+  if (title) {
+    const bits = [];
+    if (statusFilter) bits.push(statusFilter);
+    if (catFilter) bits.push(catFilter);
+    const suffix = bits.length ? ` · ${bits.join(' · ')}` : '';
+    title.textContent = shorts
+      ? `${rows.length} Shorts classificados${suffix}`
+      : `${rows.length} vídeos classificados${suffix}`;
+  }
 }
 
 // ── TEMPORAL EVOLUTION ────────────────────────────────────────────────────────
@@ -10352,10 +10546,10 @@ function renderFeedbackStatusChart() {
   syncFeedbackStatusFilterOptions();
   const active = feedbackStatusSel;
   const clearBtn = document.getElementById('feedbackStatusClear');
-  if (clearBtn) clearBtn.hidden = !active;
+  if (clearBtn) clearBtn.hidden = !(active || feedbackCategorySel);
   const sub = document.getElementById('feedbackStatusChartSub');
   if (sub) sub.textContent = total
-    ? `${total} ${shorts ? 'Shorts' : 'vídeos'} no filtro atual · clique numa barra para filtrar a tabela`
+    ? `${total} ${shorts ? 'Shorts' : 'vídeos'} no filtro atual · clique numa barra para filtrar`
     : 'Nenhum vídeo no filtro atual';
   wrap.innerHTML = order.map((s, i) => {
     const c = colors[s] || FEEDBACK_STATUS_COLOR_FALLBACK[s] || '#94a3b8';
@@ -10377,6 +10571,149 @@ function renderFeedbackStatusChart() {
 
 function toggleFeedbackStatusFromChart(status) {
   setFeedbackStatusSel(feedbackStatusSel === status ? '' : status);
+}
+
+/** Layout squarify (Bruls) para treemap HTML */
+function squarifyLayout(items, x0, y0, w, h) {
+  if (!items.length || w <= 0 || h <= 0) return [];
+  const total = items.reduce((s, it) => s + it.value, 0);
+  if (!(total > 0)) return [];
+  const out = [];
+  let x = x0, y = y0, width = w, height = h;
+  let rest = items.slice();
+
+  const worst = (row, len) => {
+    if (!row.length || !(len > 0)) return Infinity;
+    const s = row.reduce((a, b) => a + b.value, 0);
+    let min = Infinity, max = -Infinity;
+    row.forEach(r => { min = Math.min(min, r.value); max = Math.max(max, r.value); });
+    const s2 = s * s;
+    const len2 = len * len;
+    return Math.max((len2 * max) / s2, s2 / (len2 * min));
+  };
+
+  const layoutRow = (row, horizontal) => {
+    const s = row.reduce((a, b) => a + b.value, 0);
+    if (horizontal) {
+      const rowH = height * (s / totalRemaining());
+      let cx = x;
+      row.forEach(it => {
+        const cw = width * (it.value / s);
+        out.push({ ...it, x: cx, y, w: cw, h: rowH });
+        cx += cw;
+      });
+      y += rowH;
+      height -= rowH;
+    } else {
+      const rowW = width * (s / totalRemaining());
+      let cy = y;
+      row.forEach(it => {
+        const ch = height * (it.value / s);
+        out.push({ ...it, x, y: cy, w: rowW, h: ch });
+        cy += ch;
+      });
+      x += rowW;
+      width -= rowW;
+    }
+  };
+
+  let placedSum = 0;
+  const totalRemaining = () => Math.max(total - placedSum, 1e-9);
+
+  while (rest.length) {
+    const horizontal = width >= height;
+    const len = horizontal ? width : height;
+    const row = [rest[0]];
+    rest = rest.slice(1);
+    while (rest.length) {
+      const trial = row.concat([rest[0]]);
+      if (worst(trial, len) <= worst(row, len)) {
+        row.push(rest[0]);
+        rest = rest.slice(1);
+      } else break;
+    }
+    const rowSum = row.reduce((a, b) => a + b.value, 0);
+    layoutRow(row, horizontal);
+    placedSum += rowSum;
+  }
+  return out;
+}
+
+function lightenHex(hex, amount) {
+  const raw = String(hex || '#94a3b8').replace('#', '');
+  const full = raw.length === 3 ? raw.split('').map(c => c + c).join('') : raw.slice(0, 6);
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return '#cbd5e1';
+  const mix = (c) => Math.round(c + (255 - c) * amount);
+  const r = mix(parseInt(full.slice(0, 2), 16));
+  const g = mix(parseInt(full.slice(2, 4), 16));
+  const b = mix(parseInt(full.slice(4, 6), 16));
+  return `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Treemap Postagens — contagem de vídeos por categoria (só Long Form). */
+function renderFeedbackPostagensTreemap() {
+  const wrap = document.getElementById('fbPostagensTreemap');
+  const sub = document.getElementById('fbPostagensSub');
+  const card = document.getElementById('fbPostagensCard');
+  const topRow = document.getElementById('fbTopRow');
+  if (!wrap) return;
+  const shorts = isFeedbackShortsMode();
+  if (topRow) topRow.classList.toggle('is-shorts', shorts);
+  if (card) card.hidden = shorts;
+  if (shorts) {
+    wrap.innerHTML = '';
+    return;
+  }
+
+  let rows = getFeedbackSourceRows().map(r => ({ r, cls: classifyFeedbackRow(r) }));
+  if (feedbackStatusSel) rows = rows.filter(({ cls }) => cls.status === feedbackStatusSel);
+
+  const counts = new Map();
+  rows.forEach(({ r }) => {
+    const cat = r.categoria || '(Sem categoria)';
+    counts.set(cat, (counts.get(cat) || 0) + 1);
+  });
+  const total = rows.length;
+  let items = [...counts.entries()]
+    .map(([name, value]) => ({ name, value, color: getCategoryColor(name) }))
+    .filter(it => it.value > 0)
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'pt-BR'));
+
+  // Se categoria selecionada sumiu do recorte, limpa
+  if (feedbackCategorySel && !counts.has(feedbackCategorySel)) feedbackCategorySel = '';
+
+  if (sub) {
+    sub.textContent = feedbackStatusSel
+      ? `${total} vídeo(s) · ${feedbackStatusSel}`
+      : `${total} vídeo(s) · clique na categoria para filtrar`;
+  }
+
+  if (!items.length || !total) {
+    wrap.innerHTML = '<div class="fb-tm-empty">Nenhuma postagem no recorte</div>';
+    return;
+  }
+
+  const W = Math.max(wrap.clientWidth || 320, 200);
+  const H = Math.max(wrap.clientHeight || 240, 180);
+  const layout = squarifyLayout(items, 0, 0, W, H);
+  const active = feedbackCategorySel;
+
+  wrap.innerHTML = layout.map(cell => {
+    const pct = total ? (cell.value / total) * 100 : 0;
+    const pctTxt = (pct > 0 && pct < 10 ? pct.toFixed(1) : Math.round(pct).toString()) + '%';
+    const bg = lightenHex(cell.color, 0.42);
+    const showMeta = cell.w >= 56 && cell.h >= 42;
+    const showName = cell.w >= 48 && cell.h >= 28;
+    const state = active ? (active === cell.name ? ' active' : ' dim') : '';
+    const safeName = escHtml(cell.name);
+    const enc = encodeURIComponent(cell.name);
+    return `<button type="button" class="fb-tm-cell${state}" style="left:${cell.x}px;top:${cell.y}px;width:${cell.w}px;height:${cell.h}px;" onclick="toggleFeedbackCategoryFromTreemap(decodeURIComponent('${enc}'))" title="${safeName}: ${cell.value} (${pctTxt})">
+      <span class="fb-tm-inner" style="background:${bg};">
+        ${showName ? `<span class="fb-tm-name">${safeName}</span>` : ''}
+        ${showMeta ? `<span class="fb-tm-meta">${cell.value.toLocaleString('pt-BR')} · ${pctTxt}</span>` : ''}
+      </span>
+    </button>`;
+  }).join('');
 }
 
 // ── TEMPORAL METRIC SELECTOR ──────────────────────────────────────────────────
